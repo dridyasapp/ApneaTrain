@@ -64,6 +64,11 @@ button:disabled{opacity:.4;cursor:not-allowed}
 .tabs{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:14px}
 .tabs button{flex:1 1 88px;padding:6px 8px;font-size:13.5px;min-height:40px}
 
+/* Delete Row Button */
+.del-btn{min-height:28px;height:28px;padding:0 9px;font-size:12px;border-radius:8px;background:rgba(255,122,89,.12);border:1px solid rgba(255,122,89,.35);color:var(--coral)}
+.del-btn:hover{background:var(--coral);color:#2a0d05}
+.del-btn.arm{background:var(--coral);color:#2a0d05;border-color:var(--coral)}
+
 /* Info Pop-up Button (?) */
 .info-btn{display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;min-height:20px;padding:0;border-radius:50%;font-size:12px;font-weight:700;background:rgba(46,196,196,.15);border:1px solid rgba(46,196,196,.45);color:var(--teal);vertical-align:middle;margin-left:4px;cursor:pointer}
 .info-btn:hover{background:var(--teal);color:#032029}
@@ -387,8 +392,11 @@ input[type=text],textarea{background:var(--bg);border:1px solid var(--line);bord
       </div>
       <div class="card">
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
-          <h3 style="font-size:16px">Session Log</h3>
-          <button id="clr" class="small" style="min-height:32px;padding:4px 10px">Clear</button>
+          <div>
+            <h3 style="font-size:16px">Session Log</h3>
+            <span class="small mute">Tap ✕ to delete test/trial sessions</span>
+          </div>
+          <button id="clr" class="small" style="min-height:32px;padding:4px 10px">Clear All</button>
         </div>
         <div class="scroll"><table id="hist"></table></div>
       </div>
@@ -419,8 +427,8 @@ input[type=text],textarea{background:var(--bg);border:1px solid var(--line);bord
       </div>
 
       <div class="card">
-        <h3 style="font-size:17px;margin-bottom:8px">Viral Caption &amp; Backup</h3>
-        <textarea id="caption" rows="6" readonly></textarea>
+        <h3 style="font-size:17px;margin-bottom:8px">Share Caption &amp; Backup</h3>
+        <textarea id="caption" rows="7" readonly></textarea>
         <div class="ctrl"><button id="copycap">Copy Caption</button></div>
 
         <h3 style="font-size:16px;margin:18px 0 6px">Export Data</h3>
@@ -507,7 +515,7 @@ const C=2*Math.PI*132;
 let pb=store.get('pb',90),hist=store.get('hist',[]),mode=store.get('mode','co2'),rounds=store.get('rounds',8),target=store.get('target',300);
 let lungVol=store.get('lungvol','full'),wonkaTarget=store.get('wonkac',5),breathPat=store.get('breathpat','4-0-6-0');
 if(!['co2','o2','wonka','max','belly'].includes(mode))mode='co2';
-let run=null,raf=0,ac=null,wl=null,clrArm=false,checkins=store.get('checkins',[]);
+let run=null,raf=0,ac=null,wl=null,clrArm=false,delArm=null,checkins=store.get('checkins',[]);
 
 const DESC={
  co2:'<strong>CO₂ Table:</strong> Fixed hold (50% PB), shrinking rest. Builds CO₂ tolerance.',
@@ -573,7 +581,7 @@ const cur=()=>run.st[run.idx];
 const elapsed=()=>((run.paused?run.pausedAt:now())-run.t0)/1000;
 function start(){
   initAudio();setupMediaSession();
-  run={st:steps(mode),idx:0,t0:now(),paused:false,contr:[],roundContr:[],holdDurs:[],beeped:{},spoken:{},done:0,hr:[],rr:[],hstart:null,h10:null,T0:now(),pz:0,settled:false,w0:Date.now(),tl:[]};
+  run={st:steps(mode),idx:0,t0:now(),paused:false,contr:[],allContr:0,roundContr:[],holdDurs:[],beeped:{},spoken:{},done:0,hr:[],rr:[],hstart:null,h10:null,T0:now(),pz:0,settled:false,w0:Date.now(),tl:[]};
   run.tl.push([run.st[0].t,Date.now(),null,run.st[0].i]);
   lock();$('#msg').textContent='';cue();ui();loop();
 }
@@ -623,9 +631,14 @@ function togglePause(){
   ui();
 }
 function finish(complete,holdSec){
+  /* Capture partial elapsed hold time if user stopped mid-hold */
+  if(!complete && cur().t==='hold' && mode!=='max' && mode!=='belly'){
+    const part=Math.round(elapsed());
+    if(part>=5)run.holdDurs.push(part);
+  }
   const total=rounds;
   const firstC=run.contr.length?run.contr[0]:null;
-  const entry={d:Date.now(),m:mode,c:firstC,cs:run.contr.length?run.contr:undefined,lv:lungVol,pb:pb};
+  const entry={d:Date.now(),m:mode,c:firstC,cs:run.contr.length?run.contr:undefined,tc:run.allContr||undefined,lv:lungVol,pb:pb};
   if(run.holdDurs.length)entry.hd=run.holdDurs;
   const hsum=hrSummary();if(hsum)entry.h=hsum;
   {const lt=run.tl[run.tl.length-1];if(lt&&lt[2]==null)lt[2]=Date.now();entry.tl={s:run.w0,st:run.tl.map(x=>[x[0],x[1]-run.w0,x[2]-run.w0,x[3]])}}
@@ -642,7 +655,8 @@ function finish(complete,holdSec){
     if(entry.r>=30)hist.unshift(entry);
     msg=complete?'5 minutes of breathwork done.':'Stopped after '+fmt(entry.r)+'.';
   }else{
-    entry.r=run.done;entry.n=total;hist.unshift(entry);
+    entry.r=run.done;entry.n=total;
+    if(run.done>0||run.holdDurs.length>0)hist.unshift(entry);
     msg=complete?'Table complete — '+total+'/'+total+' rounds.':'Stopped at round '+run.done+'/'+total+'.';
   }
   hist=hist.slice(0,2000);idb.set('hist',hist);
@@ -666,6 +680,7 @@ function contraction(){
   const sec=Math.round(elapsed());
   if(run.roundContr.length&&sec-run.roundContr[run.roundContr.length-1]<2)return;
   run.roundContr.push(sec);
+  run.allContr=(run.allContr||0)+1;
   if(cur().i==null||cur().i===0)run.contr.push(sec);
   buzz([60]);
   const cnt=run.roundContr.length;
@@ -791,7 +806,7 @@ function ui(){
   }else{a.hidden=true;c.hidden=true;$('#go').hidden=false;a.className=''}
 }
 
-/* Tables & Progress */
+/* Tables, Progress & Individual Row Deletion */
 function renderTable(){
   $('#desc').innerHTML=DESC[mode];
   const t=$('#tbl'),cad=parseCadence();
@@ -826,14 +841,44 @@ function renderProgress(){
   h+='<div class="pin" style="left:'+Math.max(8,Math.min(92,p*100)).toFixed(1)+'%">PB '+fmt(pb)+'</div>';
   $('#track').innerHTML=h;
   $('#ptitle').textContent=pb>=target?'Goal of '+fmt(target)+' reached — PB '+fmt(pb):'PB '+fmt(pb)+' ('+Math.round(p*100)+'% of '+fmt(target)+')';
-  $('#hist').innerHTML=hist.length?'<thead><tr><th>Date</th><th>Session</th><th>Result</th><th>Contractions</th><th>Heart</th></tr></thead><tbody>'+hist.slice(0,15).map(x=>{
-    const cTxt=x.c!=null?fmt(x.c)+(x.cs&&x.cs.length>1?' ('+x.cs.length+'×)':''):'—';
+  $('#hist').innerHTML=hist.length?'<thead><tr><th>Date</th><th>Session</th><th>Result</th><th>Contractions</th><th>Heart</th><th></th></tr></thead><tbody>'+hist.slice(0,25).map((x,idx)=>{
+    const cCount=x.tc||(x.cs?x.cs.length:(x.c!=null?1:0));
+    const cTxt=x.c!=null?fmt(x.c)+(cCount>1?' ('+cCount+'×)':''):(cCount?cCount+'×':'—');
     const resTxt=(x.m==='max'||x.m==='belly')?fmt(x.r)+(x.lv==='frc'?' FRC':''):x.r+'/'+x.n+(x.lv==='frc'?' FRC':'');
-    return '<tr><td>'+dstr(x.d)+'</td><td>'+NM[x.m]+'</td><td>'+resTxt+'</td><td>'+cTxt+'</td><td>'+heartCell(x.h)+'</td></tr>';
+    const armed=delArm===x.d;
+    return '<tr><td>'+dstr(x.d)+'</td><td>'+NM[x.m]+'</td><td>'+resTxt+'</td><td>'+cTxt+'</td><td>'+heartCell(x.h)+'</td><td><button type="button" class="del-btn'+(armed?' arm':'')+'" data-del="'+x.d+'" title="Delete session">'+(armed?'Sure?':'✕')+'</button></td></tr>';
   }).join('')+'</tbody>':'<tbody><tr><td class="mute">No sessions logged yet.</td></tr></tbody>';
   $('#clr').hidden=!hist.length;
   renderHeader();renderAnalysis();drawChart();drawCard();
 }
+
+/* Delete single log entry handler (2-step tap to prevent accidental delete) */
+$('#hist').addEventListener('click',e=>{
+  const btn=e.target.closest('[data-del]');
+  if(!btn)return;
+  const id=+btn.dataset.del;
+  if(delArm!==id){
+    delArm=id;
+    renderProgress();
+    setTimeout(()=>{if(delArm===id){delArm=null;renderProgress()}},3500);
+    return;
+  }
+  const removed=hist.find(x=>x.d===id);
+  hist=hist.filter(x=>x.d!==id);
+  delArm=null;
+  idb.set('hist',hist);
+  /* If a Max test PB was deleted, recalculate PB from remaining full-lung max tests */
+  if(removed&&removed.m==='max'&&removed.lv!=='frc'&&removed.r>=pb){
+    const remMax=hist.filter(x=>x.m==='max'&&x.lv!=='frc').map(x=>x.r);
+    if(remMax.length){
+      pb=Math.max(...remMax);
+      store.set('pb',pb);
+      setPbInputs();
+    }
+  }
+  renderTable();renderProgress();
+});
+
 function setPbInputs(){$('#pbm').value=Math.floor(pb/60);$('#pbs').value=pb%60}
 function readPb(){
   const m=Math.max(0,Math.min(15,parseInt($('#pbm').value)||0)),s=Math.max(0,Math.min(59,parseInt($('#pbs').value)||0));
@@ -859,13 +904,13 @@ $('#wonkac').addEventListener('change',e=>{wonkaTarget=+e.target.value;store.set
 $('#breathpat').addEventListener('change',e=>{breathPat=e.target.value;store.set('breathpat',breathPat);renderTable()});
 
 $('#clr').addEventListener('click',()=>{
-  if(!clrArm){clrArm=true;$('#clr').textContent='Confirm clear?';setTimeout(()=>{clrArm=false;$('#clr').textContent='Clear'},4000);return}
-  hist=[];idb.set('hist',hist);clrArm=false;$('#clr').textContent='Clear';renderProgress();
+  if(!clrArm){clrArm=true;$('#clr').textContent='Confirm clear all?';setTimeout(()=>{clrArm=false;$('#clr').textContent='Clear All'},4000);return}
+  hist=[];idb.set('hist',hist);clrArm=false;$('#clr').textContent='Clear All';renderProgress();
 });
 document.addEventListener('keydown',e=>{if(e.code==='Space'&&e.target===document.body){e.preventDefault();if(run&&cur().t==='hold')contraction();else togglePause()}});
 document.addEventListener('visibilitychange',()=>{if(run&&document.visibilityState==='visible')lock()});
 
-/* Fun & Shocking Analytics Engine */
+/* Accurate & Honest Fun Analytics Engine */
 const DAY=864e5,NM={co2:'CO₂',o2:'O₂',wonka:'Wonka',max:'Max test',belly:'Breathwork'},COL={co2:'#2ec4c4',o2:'#ffd166',wonka:'#a78bfa',max:'#ff7a59',belly:'#8fb3bb'};
 function dstr(t){return new Date(t).toLocaleDateString('en-GB',{day:'numeric',month:'short'})}
 const sg=v=>(v>=0?'+':'−')+fmt(Math.abs(v));
@@ -899,22 +944,31 @@ function stats(){
   const co=hist.filter(x=>(x.m==='co2'||x.m==='wonka')&&x.c!=null).sort((a,b)=>a.d-b.d);s.cDelta=null;
   if(co.length>=4){const k=Math.min(3,Math.floor(co.length/2)),av=a=>a.reduce((p,x)=>p+x.c,0)/a.length;s.cFirst=av(co.slice(0,k));s.cLast=av(co.slice(-k));s.cDelta=s.cLast-s.cFirst}
 
-  /* Total cumulative seconds without breathing */
+  /* Accurate cumulative breath-hold seconds (excludes guided breathwork!) */
   let totHoldSec=0,totContractions=0;
   hist.forEach(x=>{
-    if(x.m==='max')totHoldSec+=x.r||0;
-    else if(Array.isArray(x.hd))totHoldSec+=x.hd.reduce((a,b)=>a+b,0);
-    else if(x.m==='co2'&&x.r){const ep=(x.lv==='frc'?0.5:1)*(x.pb||pb);totHoldSec+=Math.round(ep*0.5)*x.r}
-    else if(x.m==='o2'&&x.r){const ep=(x.lv==='frc'?0.5:1)*(x.pb||pb);totHoldSec+=Math.round(ep*0.62)*x.r}
-    if(Array.isArray(x.cs))totContractions+=x.cs.length;
+    if(x.m==='max'){
+      totHoldSec+=(x.r||0);
+    }else if(Array.isArray(x.hd)&&x.hd.length){
+      totHoldSec+=x.hd.reduce((a,b)=>a+b,0);
+    }else if(x.m==='co2'&&x.r>0){
+      const ep=(x.lv==='frc'?0.5:1)*(x.pb||pb);
+      totHoldSec+=Math.round(ep*0.5)*x.r;
+    }else if(x.m==='o2'&&x.r>0){
+      const ep=(x.lv==='frc'?0.5:1)*(x.pb||pb);
+      const totR=x.n||8;
+      for(let i=0;i<x.r;i++)totHoldSec+=Math.round(ep*(0.5+0.3*i/Math.max(1,totR-1)));
+    }
+    if(x.tc)totContractions+=x.tc;
+    else if(Array.isArray(x.cs))totContractions+=x.cs.length;
     else if(x.c!=null)totContractions+=1;
   });
   s.totHoldSec=totHoldSec;
   s.totContractions=totContractions;
-  s.virtualDepth=Math.round((pb*0.85)/2); // conservative 0.85m/s round-trip freedive depth
+  s.virtualDepth=Math.round((pb*0.85)/2);
 
-  /* Easy vs Struggle & Extra Grit % */
-  const mxc=mx.filter(x=>x.c!=null&&x.r>x.c);
+  /* Easy vs Struggle & Extra Grit % (from latest valid Max test with contraction) */
+  const mxc=mx.filter(x=>x.c!=null&&x.c>0&&x.r>x.c);
   if(mxc.length){
     const last=mxc[mxc.length-1];
     s.easyPct=Math.round((last.c/last.r)*100);
@@ -926,16 +980,19 @@ function stats(){
     }
   }
 
-  /* Heartbeats Saved via Dive Reflex */
-  const hd=hist.filter(x=>x.h&&x.h.hs&&x.h.hm);
+  /* Heartbeats Saved via Dive Reflex (using exact session hold duration) */
+  const hd=hist.filter(x=>x.h&&x.h.hs&&x.h.hm&&x.h.hs>x.h.hm);
   if(hd.length){
     const bestHr=hd.reduce((best,x)=>(x.h.drop||0)>(best.h.drop||0)?x:best,hd[0]);
-    const dur=bestHr.m==='max'?bestHr.r:(bestHr.pb||pb)*0.5;
+    let dur=0;
+    if(bestHr.m==='max')dur=bestHr.r||0;
+    else if(Array.isArray(bestHr.hd))dur=bestHr.hd.reduce((a,b)=>a+b,0);
+    else dur=(bestHr.pb||pb)*0.5*(bestHr.r||1);
     s.beatsSaved=Math.max(1,Math.round(((bestHr.h.hs-bestHr.h.hm)*0.65)*(dur/60)));
     s.lowestBpm=bestHr.h.hm;
   }
 
-  /* Peak Biological Window (Morning / Afternoon / Night) */
+  /* Peak Biological Window */
   if(hist.length>=3){
     const buckets={Morning:0,Afternoon:0,Night:0};
     hist.forEach(x=>{const hr=new Date(x.d).getHours();if(hr>=5&&hr<12)buckets.Morning++;else if(hr>=12&&hr<18)buckets.Afternoon++;else buckets.Night++});
@@ -958,15 +1015,16 @@ function renderAnalysis(){
     ['Sessions (7d / 30d)',s.n7+' / '+s.n30,(s.n28/4).toFixed(1)+' / week']];
   $('#kpis').innerHTML=K.map(k=>'<div class="kpi"><div class="l">'+k[0]+'</div><div class="v">'+k[1]+'</div><div class="l">'+k[2]+'</div></div>').join('');
 
-  /* Render Fun & Shocking Wrapped Insights */
+  /* Render Accurate Wrapped Insights */
+  const holdSessionsCount=hist.filter(x=>x.m!=='belly').length;
   const W=[
     {tag:'Marine Animal Tier',val:tier.emoji+' '+tier.name,sub:tier.desc},
     {tag:'Pop-Culture Scale',val:songCompare(pb),sub:'Held on a single breath (PB '+fmt(pb)+')'},
-    {tag:'Time Without Oxygen',val:fmtLong(s.totHoldSec),sub:'Total breath-hold time across '+hist.length+' sessions'},
+    {tag:'Time Without Oxygen',val:fmtLong(s.totHoldSec),sub:'Actual breath-hold time across '+holdSessionsCount+' apnea sessions'},
     {tag:'Virtual Freedive Depth',val:'~'+s.virtualDepth+' meters',sub:'Equivalent vertical dive time in open ocean'},
     s.gritPct!=null
-      ?{tag:'Mental Grit Bonus',val:'+'+s.gritPct+'% Extra Time',sub:'Survived '+fmt(s.struggleSec)+' after brain screamed to breathe'}
-      :{tag:'Diaphragm Contractions',val:s.totContractions+' spasms',sub:'Tap the ring during holds to measure grit %'},
+      ?{tag:'Mental Grit Bonus',val:'+'+s.gritPct+'% Extra Time',sub:'Survived '+fmt(s.struggleSec)+' after 1st diaphragm contraction'}
+      :{tag:'Diaphragm Contractions',val:s.totContractions+' spasms',sub:'Tap the ring during a Max test to measure grit %'},
     s.beatsSaved!=null
       ?{tag:'Heartbeats Saved',val:'~'+s.beatsSaved+' beats',sub:'Dive reflex slowed pulse down to '+s.lowestBpm+' bpm'}
       :{tag:'Peak Bio-Window',val:s.peakWindow||'Anytime',sub:'Your most frequent apnea training time'}
@@ -1035,6 +1093,7 @@ function drawCard(){
 
   if(cardTpl==='wrapped'){
     const tier=animalTier(pb);
+    const holdSessionsCount=hist.filter(x=>x.m!=='belly').length;
     let y=top+(story?110:76);
     T('APNEA WRAPPED · '+(new Date().getFullYear()),M,y,'700 28px '+F,YE);
     y+=story?75:58;
@@ -1053,7 +1112,7 @@ function drawCard(){
       [fmtLong(s.totHoldSec),'total time without oxygen',TE],
       ['~'+s.virtualDepth+'m','virtual ocean dive depth',INK],
       s.gritPct!=null?['+'+s.gritPct+'%','extra grit past 1st spasm',CO]:[s.totContractions+'×','diaphragm contractions',CO],
-      s.beatsSaved!=null?['~'+s.beatsSaved,'heartbeats saved (reflex)',PU]:[String(hist.length),'apnea sessions logged',PU]
+      s.beatsSaved!=null?['~'+s.beatsSaved,'heartbeats saved (reflex)',PU]:[String(holdSessionsCount),'apnea sessions logged',PU]
     ];
     y=grid(funItems,y,story?220:165,2)+(story?50:32);
     progressBar(y);
@@ -1089,11 +1148,13 @@ function drawCard(){
 
 function caption(s){
   const tier=animalTier(pb);
+  const holdSessionsCount=hist.filter(x=>x.m!=='belly').length;
   let t='🫁 Static Apnea Wrapped — '+tier.emoji+' '+tier.name+' Tier\n\n';
   t+='⏱️ Breath-hold PB: '+fmt(pb)+' (= '+songCompare(pb)+')\n';
   t+='🌊 Virtual dive equivalent: ~'+s.virtualDepth+'m depth\n';
-  t+='⏳ Total time spent without oxygen: '+fmtLong(s.totHoldSec)+'\n';
-  if(s.gritPct!=null)t+='🧠 Mental grit: +'+s.gritPct+'% extra hold time after first diaphragm contraction\n';
+  if(s.totHoldSec>0)t+='⏳ Total time spent without oxygen: '+fmtLong(s.totHoldSec)+' ('+holdSessionsCount+' sessions)\n';
+  if(s.gritPct!=null)t+='🧠 Mental grit: +'+s.gritPct+'% extra hold time ('+fmt(s.struggleSec)+') after 1st diaphragm contraction\n';
+  else if(s.totContractions>0)t+='💥 Survived '+s.totContractions+' diaphragm contractions\n';
   if(s.beatsSaved!=null)t+='💓 Dive reflex saved ~'+s.beatsSaved+' heartbeats (down to '+s.lowestBpm+' bpm)\n';
   return t+'\nDry land training only — never hold your breath in water alone.\n#apnea #freediving #breathhold #staticapnea #breathwork';
 }
@@ -1105,10 +1166,10 @@ const pad=n=>String(n).padStart(2,'0');
 function toCSV(){
   const rows=[['date','time','session','lung_vol','result','result_seconds','first_contraction_sec','total_contractions','pb_seconds','hr_drop_pct']];
   [...hist].sort((a,b)=>a.d-b.d).forEach(x=>{const d=new Date(x.d),timed=x.m==='max'||x.m==='belly';
-    rows.push([d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate()),pad(d.getHours())+':'+pad(d.getMinutes()),NM[x.m],x.lv||'full',timed?fmt(x.r):x.r+'/'+x.n,timed?x.r:'',x.c??'',x.cs?x.cs.length:'',x.pb||'',(x.h&&x.h.drop)??''])});
+    rows.push([d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate()),pad(d.getHours())+':'+pad(d.getMinutes()),NM[x.m],x.lv||'full',timed?fmt(x.r):x.r+'/'+x.n,timed?x.r:'',x.c??'',x.tc||(x.cs?x.cs.length:''),x.pb||'',(x.h&&x.h.drop)??''])});
   return rows.map(r=>r.join(',')).join('\n');
 }
-const toJSON=()=>JSON.stringify({app:'stillwater-apnea',version:5,exported:new Date().toISOString(),pb,target,rounds,hist,checkins},null,1);
+const toJSON=()=>JSON.stringify({app:'stillwater-apnea',version:6,exported:new Date().toISOString(),pb,target,rounds,hist,checkins},null,1);
 const stamp=()=>{const d=new Date();return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
 const framed=(()=>{try{return window.top!==window.self}catch(e){return true}})();
 async function save(filename,data){
