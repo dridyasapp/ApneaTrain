@@ -12,15 +12,10 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Stillwater">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="description" content="Dry static apnea trainer: CO2/O2 tables, max tests, heart-rate analysis and progress cards.">
+<meta name="description" content="Dry static apnea trainer: CO2/O2/Wonka tables, max tests, voice coach, contraction phase analytics and heart-rate analysis.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Sora:wght@500;700&family=Manrope:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
-/* VOICE: calm, sharp coach — a freediving instructor counting you down
-   IDEA: a dive computer's face: one big ring dial, readout in the middle
-   PICTURE: the ring timer with a breathing orb that swells and settles
-   COLOUR and TYPE: deep sea #04222f, teal #2ec4c4 for breathing, coral #ff7a59 for holds; Sora numerals, Manrope text
-   LAYOUT: dial left, session controls + table right; progress, analysis, export, plan, guide, safety below */
 :root{color-scheme:dark;--bg:#04222f;--bg2:#06303f;--line:#0f4a5e;--ink:#e7f5f6;--mute:#93b7bf;--teal:#2ec4c4;--coral:#ff7a59;--warn:#ffd166}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Manrope,system-ui,sans-serif;overflow-x:clip}
@@ -38,30 +33,33 @@ header.band{padding-bottom:12px}
 .app{display:grid;gap:clamp(20px,3vw,40px);grid-template-columns:minmax(0,1fr)}
 @media(min-width:860px){.app{grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);align-items:start}}
 .tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:18px}
-.tabs button{flex:1 1 120px}
+.tabs button{flex:1 1 105px}
 button,select,input{font:inherit;color:inherit}
-button{min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--bg2);padding:8px 16px;cursor:pointer;font-weight:700}
+button{min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--bg2);padding:8px 14px;cursor:pointer;font-weight:700}
 button:hover{border-color:var(--teal)}
 button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--warn);outline-offset:2px}
 button[aria-pressed=true]{background:var(--teal);color:#032029;border-color:var(--teal)}
 button:disabled{opacity:.4;cursor:not-allowed}
 .go{background:var(--coral);color:#2a0d05;border-color:var(--coral);font-size:18px;flex:2 1 160px}
-.dial{position:relative;width:min(86vw,420px);aspect-ratio:1;margin:0 auto}
+.dial{position:relative;width:min(86vw,420px);aspect-ratio:1;margin:0 auto;user-select:none;-webkit-user-select:none;touch-action:manipulation}
+.dial.active-hold{cursor:pointer}
 .dial svg{position:absolute;inset:0;width:100%;height:100%}
 .orb{position:absolute;left:50%;top:50%;width:58%;aspect-ratio:1;border-radius:50%;transform:translate(-50%,-50%) scale(.72);background:radial-gradient(circle at 40% 35%,rgba(46,196,196,.35),rgba(46,196,196,.06) 70%);transition:background .6s}
 .orb.hold{background:radial-gradient(circle at 40% 35%,rgba(255,122,89,.32),rgba(255,122,89,.05) 70%)}
-.read{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:22%}
+.read{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:20%}
 .phase{font-weight:700;font-size:15px;color:var(--teal)}
 .phase.hold{color:var(--coral)}
 .time{font-family:Sora,sans-serif;font-weight:700;font-size:clamp(46px,13vw,76px);line-height:1;font-variant-numeric:tabular-nums;white-space:nowrap}
 .sub{font-size:14px;color:var(--mute);margin-top:6px;min-height:2.6em}
+.hrlive{font-family:Sora,sans-serif;font-weight:700;font-size:14px;color:var(--coral);margin-top:2px;min-height:1.3em;white-space:nowrap}
+.dial-hint{font-size:12px;color:var(--warn);margin-top:4px;opacity:.9}
 .ctrl{display:flex;gap:8px;flex-wrap:wrap;margin-top:18px}
 .ctrl button{flex:1 1 120px}
 .card{background:var(--bg2);border:1px solid var(--line);border-radius:16px;padding:18px}
 .row{display:flex;gap:12px;flex-wrap:wrap;align-items:end}
 label{font-size:14px;color:var(--mute);display:block;margin-bottom:4px}
 input[type=number],select{background:var(--bg);border:1px solid var(--line);border-radius:10px;min-height:44px;padding:6px 10px;font-size:16px;width:88px}
-select#goal{width:110px}
+select#goal,select#lungvol,select#breathpat{width:auto;min-width:110px}
 .chk{display:flex;gap:8px;align-items:center;min-height:44px;color:var(--ink);font-size:15px;margin:0}
 .chk input{width:20px;height:20px;accent-color:var(--teal)}
 table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
@@ -119,7 +117,6 @@ details ol{padding-left:1.3em;margin:0 0 14px}details li{margin-bottom:8px}
 details p{font-size:15.5px}
 @media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}}
 .hrbig{font-family:Sora,sans-serif;font-size:36px;font-weight:700;white-space:nowrap;line-height:1}.hrbig small{font-size:14px;color:var(--mute);font-weight:500}
-.hrlive{font-family:Sora,sans-serif;font-weight:700;font-size:14px;color:var(--coral);margin-top:2px;min-height:1.3em;white-space:nowrap}
 .st-ok{color:var(--teal)}.st-bad{color:var(--warn)}
 .ready{max-width:460px;margin:12px auto 0;border-radius:12px;padding:10px 14px;font-size:14px;border:1px solid var(--line);background:var(--bg2)}
 .ready b{font-family:Sora,sans-serif}
@@ -135,14 +132,21 @@ details p{font-size:15.5px}
 .sess .fig{min-height:190px}
 .sess table{font-size:14px}
 .hot{color:var(--coral)}
+.updbanner{background:var(--teal);color:#032029;padding:10px 16px;text-align:center;font-weight:700;font-size:14px;display:flex;justify-content:center;align-items:center;gap:12px}
+.updbanner[hidden]{display:none}
+.updbanner button{min-height:34px;padding:4px 12px;background:#032029;color:var(--teal);border:0}
 @media(prefers-reduced-motion:reduce){.orb{transition:none}}
 </style>
 </head>
 <body>
+<div class="updbanner" id="updbanner" hidden>
+  <span>New version of Stillwater available.</span>
+  <button id="updbtn">Reload to update</button>
+</div>
 <header class="band"><div class="wrap">
   <div class="brand"><i></i>Stillwater · apnea trainer</div>
   <h1 id="h1">Train your breath-hold. Road to 5:00.</h1>
-  <p class="mute">CO₂ tables build tolerance to the urge to breathe. O₂ tables teach your body to run on less oxygen. Max tests show how far you've come. Every table scales to your personal best, and the goal is yours to set. <strong style="color:var(--warn)">Dry training only — never in water.</strong></p>
+  <p class="mute">CO₂ &amp; Wonka tables build tolerance to the urge to breathe. O₂ tables teach your body to run on less oxygen. Max tests show how far you've come. Every table scales to your personal best, and the goal is yours to set. <strong style="color:var(--warn)">Dry training only — never in water.</strong></p>
 </div></header>
 
 <main class="band" style="padding-top:8px"><div class="wrap app">
@@ -150,10 +154,11 @@ details p{font-size:15.5px}
     <div class="tabs" role="group" aria-label="Session type">
       <button data-m="co2">CO₂ table</button>
       <button data-m="o2">O₂ table</button>
+      <button data-m="wonka">Wonka</button>
       <button data-m="max">Max test</button>
-      <button data-m="belly">Belly breathing</button>
+      <button data-m="belly">Breathwork</button>
     </div>
-    <div class="dial">
+    <div class="dial" id="dial" title="During a hold: tap anywhere to log a contraction, press & hold 1s to finish">
       <div class="orb" id="orb"></div>
       <svg viewBox="0 0 300 300" aria-hidden="true">
         <circle cx="150" cy="150" r="132" fill="none" stroke="#0f4a5e" stroke-width="14"/>
@@ -165,12 +170,13 @@ details p{font-size:15.5px}
         <div class="time" id="time">0:00</div>
         <div class="sub" id="sub"></div>
         <div class="hrlive" id="hrlive"></div>
+        <div class="dial-hint" id="dialhint" hidden>Tap ring = +1 contraction · Hold 1s = release</div>
       </div>
     </div>
     <div class="ctrl">
       <button class="go" id="go">Start</button>
       <button id="act" hidden>Skip</button>
-      <button id="con" hidden>Contraction +1</button>
+      <button id="con" hidden>Contraction (0)</button>
       <button id="stop" disabled>Stop</button>
     </div>
     <div class="ready" id="ready" hidden></div>
@@ -194,8 +200,35 @@ details p{font-size:15.5px}
         <div><label for="goal">Your goal</label><select id="goal"></select></div>
         <div><label for="rounds">Rounds</label><select id="rounds"><option>6</option><option selected>8</option></select></div>
       </div>
-      <div class="row" style="margin-top:6px">
-        <label class="chk"><input type="checkbox" id="snd" checked> Sound</label>
+      <div class="row" style="margin-top:10px">
+        <div id="wrap-lung">
+          <label for="lungvol">Lung volume</label>
+          <select id="lungvol">
+            <option value="full" selected>Full lungs (100%)</option>
+            <option value="frc">FRC / Passive exhale (50%)</option>
+          </select>
+        </div>
+        <div id="wrap-wonka" hidden>
+          <label for="wonkac">Contractions / hold</label>
+          <select id="wonkac">
+            <option value="3">3 contractions</option>
+            <option value="5" selected>5 contractions</option>
+            <option value="7">7 contractions</option>
+            <option value="10">10 contractions</option>
+          </select>
+        </div>
+        <div id="wrap-breath" hidden>
+          <label for="breathpat">Breathing cadence</label>
+          <select id="breathpat">
+            <option value="4-0-6-0" selected>Belly 4-6 (calming)</option>
+            <option value="4-4-4-4">Box 4-4-4-4 (focus)</option>
+            <option value="4-7-8-0">Relax 4-7-8 (deep rest)</option>
+          </select>
+        </div>
+      </div>
+      <div class="row" style="margin-top:8px">
+        <label class="chk"><input type="checkbox" id="snd" checked> Beeps</label>
+        <label class="chk"><input type="checkbox" id="voice"> Voice coach</label>
         <label class="chk"><input type="checkbox" id="vib" checked> Vibrate</label>
       </div>
       <p class="small mute" style="margin-top:8px;margin-bottom:0" id="pbhint"></p>
@@ -235,13 +268,12 @@ details p{font-size:15.5px}
           <li>On <strong>connect.garmin.com</strong> in a browser (phone: switch to desktop site), open the activity → gear icon → <strong>Export Original</strong> (.zip) or <strong>Export to TCX</strong>.</li>
           <li>Choose that file above. Every session recorded here during the activity gets its heart-rate analysis.</li>
         </ol>
-        <p>Sessions done before this update don't have the timing needed for matching — it works from your next session.</p>
       </details>
     </div>
 
     <div class="card" style="margin-top:16px">
       <h3 class="h3">Morning check-in</h3>
-      <p class="small mute">Copy last night's numbers from Garmin Connect each morning. After 3 check-ins you get a daily verdict: push day or easy day.</p>
+      <p class="small mute">Copy last night's numbers from Garmin Connect each morning. After 3 check-ins you get a daily Z-score readiness verdict.</p>
       <div class="row">
         <div><label for="ci-rhr">Resting HR</label><input type="number" id="ci-rhr" min="25" max="120" inputmode="numeric" placeholder="bpm"></div>
         <div><label for="ci-bb">Body Battery</label><input type="number" id="ci-bb" min="0" max="100" inputmode="numeric" placeholder="0–100"></div>
@@ -276,7 +308,7 @@ details p{font-size:15.5px}
   <div class="grid2" style="margin-top:24px">
     <div><h3 class="h3">Coach's notes</h3><ul class="ins" id="ins"></ul></div>
     <div><h3 class="h3">Training mix · last 30 days</h3><div id="mix"></div>
-      <p class="small mute" style="margin-top:10px">Ideal week: 2× CO₂, 1× O₂, 1× max test, belly breathing any time.</p></div>
+      <p class="small mute" style="margin-top:10px">Ideal week: 2× CO₂/Wonka, 1× O₂, 1× max test, breathwork any time.</p></div>
   </div>
   <div class="grid2" style="margin-top:28px">
     <div><h3 class="h3">Heart rate vs hold time · max tests</h3>
@@ -326,10 +358,10 @@ details p{font-size:15.5px}
   <div>
     <h2>Weekly plan</h2>
     <ul class="week">
-      <li><b>Mon</b><span>CO₂ table</span></li>
-      <li><b>Tue</b><span>Rest — chest &amp; diaphragm stretches, 10 min belly breathing</span></li>
+      <li><b>Mon</b><span>CO₂ table (or Wonka contractions)</span></li>
+      <li><b>Tue</b><span>Rest — chest &amp; diaphragm stretches, 10 min breathwork</span></li>
       <li><b>Wed</b><span>O₂ table</span></li>
-      <li><b>Thu</b><span>CO₂ table</span></li>
+      <li><b>Thu</b><span>CO₂ table (or FRC empty-lung simulation)</span></li>
       <li><b>Fri</b><span>Rest</span></li>
       <li><b>Sat</b><span>Max test → PB updates, next week's tables level up</span></li>
       <li><b>Sun</b><span>Rest</span></li>
@@ -338,94 +370,50 @@ details p{font-size:15.5px}
   <div>
     <h2>Where to start</h2>
     <ol class="steps">
-      <li><strong>Week one:</strong> 5 minutes of <em>Belly breathing</em> every day until it feels automatic. You'll use it in every “breathe” phase.</li>
-      <li>Do one <em>Max test</em> to set your starting PB.</li>
-      <li>Pick your goal — 3:00, 5:00, 7:00, whatever you're chasing — then follow the weekly plan. Tables adjust to your PB automatically.</li>
-      <li>During a session, read the coaching box under the timer: it changes with every phase.</li>
+      <li><strong>Week one:</strong> 5 minutes of <em>Breathwork</em> (Belly 4-6) every day until it feels automatic.</li>
+      <li>Do one <em>Max test</em> to set your starting PB. During any hold, tap anywhere on the ring timer each time your diaphragm contracts.</li>
+      <li>Enable <strong>Voice coach</strong> to train completely eyes-closed without looking at the screen.</li>
+      <li>Track your <strong>Easy vs Struggle phase</strong> in the analysis section to see whether CO₂ tolerance or mental grit is driving your gains.</li>
     </ol>
     <p class="mute small">Everyone progresses at a different pace. Going from 1–2 minutes to 5 minutes of static apnea usually takes months of consistent training. Don't force big jumps.</p>
   </div>
 </div></section>
 
 <section class="band" style="background:var(--bg2)" id="guide"><div class="wrap">
-  <h2>The full guide: what's the difference, and how to do it</h2>
+  <h2>The full guide: advanced protocols &amp; mechanics</h2>
   <table class="stack cmp">
     <thead><tr><th>Session</th><th>What it trains</th><th>Fixed</th><th>Changes</th><th>How it feels</th></tr></thead>
     <tbody>
-      <tr><td><strong>Belly breathing</strong></td><td>The base technique: deep, slow, relaxed breathing. Used in every “breathe” phase.</td><td>—</td><td>—</td><td>Calm, no holds</td></tr>
-      <tr><td><strong>CO₂ table</strong></td><td>Tolerance to the urge to breathe, which is driven by rising CO₂</td><td>Hold time (50% PB)</td><td>Rest gets shorter</td><td>Easy start, tough finish; contractions come earlier</td></tr>
-      <tr><td><strong>O₂ table</strong></td><td>Running on low oxygen, so you can hold longer</td><td>Rest (2:00)</td><td>Hold gets longer (50→80% PB)</td><td>Full recovery each round, but the last holds are long</td></tr>
-      <tr><td><strong>Max test</strong></td><td>Measures your personal best (PB)</td><td>—</td><td>—</td><td>One hold, as long as it stays comfortable</td></tr>
+      <tr><td><strong>Breathwork</strong></td><td>Parasympathetic relaxation &amp; CO₂ pacing (Belly 4-6, Box 4-4-4-4, 4-7-8).</td><td>—</td><td>—</td><td>Calm, no holds</td></tr>
+      <tr><td><strong>CO₂ table</strong></td><td>Tolerance to rising CO₂</td><td>Hold time (50% PB)</td><td>Rest drops by 15 s</td><td>Easy start, tough finish; contractions come earlier</td></tr>
+      <tr><td><strong>O₂ table</strong></td><td>Running on low oxygen</td><td>Rest (2:00)</td><td>Hold climbs (50→80% PB)</td><td>Full recovery each round, long final holds</td></tr>
+      <tr><td><strong>Wonka table</strong></td><td>Contraction tolerance without clock-watching</td><td>Rest (1:00) &amp; target contractions</td><td>Hold duration varies by body response</td><td>Purely internal focus; release after Nth contraction</td></tr>
+      <tr><td><strong>Max test</strong></td><td>Measures PB, Easy Phase &amp; Struggle Phase</td><td>—</td><td>—</td><td>One hold, as long as it stays comfortable</td></tr>
     </tbody>
   </table>
-  <p class="small mute" style="margin-top:10px">In short: <strong>CO₂ = shorter rests</strong>, <strong>O₂ = longer holds</strong>. Both use belly breathing to rest and recovery breaths after every hold.</p>
 
   <div class="guide">
-    <details open><summary>Position &amp; setup</summary>
+    <details open><summary>Eyes-closed controls &amp; Voice Coach</summary>
       <ol>
-        <li>Lie on your back or sit fully supported, never standing. Loosen belts or tight clothes.</li>
-        <li>Empty stomach: train before eating or at least 2 hours after.</li>
-        <li>Close your eyes, relax your jaw, shoulders and hands. A tense body burns more oxygen.</li>
-        <li>Keep your phone within reach so you can tap without moving much.</li>
+        <li><strong>Tap anywhere on the dial</strong> during a hold to log every diaphragm contraction (or press your Bluetooth earphone play/pause button).</li>
+        <li><strong>Press &amp; hold the dial for 1 second</strong> to finish a Max test or Wonka hold without opening your eyes.</li>
+        <li><strong>Voice Coach:</strong> speaks phase transitions, countdowns, and 30-second elapsed markers during Max tests so you stay completely still.</li>
       </ol>
     </details>
-    <details><summary>Belly (diaphragmatic) breathing</summary>
-      <p>Breathing that moves your belly, not your chest and shoulders. Your lungs fill from the bottom up, fuller with less effort, and it calms you down.</p>
+    <details><summary>Easy-Going Phase vs Struggle Phase</summary>
+      <p>Every static breath-hold has two distinct physiological phases:</p>
       <ol>
-        <li>One hand on your chest, one on your belly.</li>
-        <li><strong>Inhale 4 seconds through the nose:</strong> push your belly out like a balloon. The belly hand rises, the chest hand barely moves.</li>
-        <li><strong>Exhale 6 seconds through the mouth</strong>, slowly, like blowing through a straw. The belly falls on its own.</li>
-        <li>Exhale longer than you inhale: that's what slows your heart rate.</li>
-        <li>Don't max out every breath. 70–80% full, relaxed.</li>
+        <li><strong>Easy-Going Phase:</strong> From the start of the hold until your very first diaphragm contraction. Driven by CO₂ tolerance and relaxation.</li>
+        <li><strong>Struggle Phase:</strong> From the first contraction until you breathe. Driven by mental composure and hypoxia tolerance.</li>
       </ol>
-      <p class="small mute">Practise with the <em>Belly breathing</em> mode (5 minutes): the orb grows = inhale, shrinks = exhale.</p>
+      <p class="small mute">Log every contraction during your holds to track both phases and your late-hold contraction frequency (contractions/min).</p>
     </details>
-    <details><summary>The final breath before a hold</summary>
-      <ol>
-        <li>In the last 10 seconds of a breathe phase (short beep), exhale slowly until nearly empty.</li>
-        <li>Take one full breath over ~4–5 seconds: <strong>belly first, then chest</strong>, full but not strained.</li>
-        <li>At the long beep, hold. Lips closed; relax your throat, face and shoulders.</li>
-      </ol>
+    <details><summary>FRC (Empty-Lung) Training</summary>
+      <p>Functional Residual Capacity (FRC) holds start after a passive, relaxed exhale rather than a full inhale. This simulates the lung compression of a 10–15m dive while staying dry on your bed.</p>
+      <p class="small mute">Switching Lung Volume to <strong>FRC (50%)</strong> automatically scales CO₂ and O₂ hold times to half your full-lung PB. Never force air out before an FRC hold—just exhale naturally and stop.</p>
     </details>
-    <details><summary>How to do a CO₂ table</summary>
-      <ol>
-        <li><strong>Round 1:</strong> breathe 2:00 with belly breathing → final breath → hold for the time in the table.</li>
-        <li><strong>Double beep = breathe.</strong> Go straight into 2–3 <em>recovery breaths</em> (see below).</li>
-        <li>Rest of the break: back to relaxed belly breathing.</li>
-        <li>Each round the rest is 15 s shorter. In the final rounds (15–30 s) the break is almost all recovery breaths. That's the point: you start the next hold with CO₂ still high.</li>
-        <li>The urge to breathe and diaphragm contractions arrive earlier each round. Don't fight them with tension — let them pass, stay loose.</li>
-        <li>Can't finish a hold? Let go, do recovery breaths, carry on with the next round. If the last three rounds are brutal, lower your PB a little.</li>
-      </ol>
-    </details>
-    <details><summary>How to do an O₂ table</summary>
-      <ol>
-        <li>Each round: breathe 2:00 → final breath → hold as listed. The hold grows every round.</li>
-        <li>After each hold: 2–3 recovery breaths, then calm belly breathing for the rest of the 2 minutes. You fully recover between rounds here.</li>
-        <li>During the hold: stay completely still. Quiet mind too — focus on one thing, like the weight of your body on the floor.</li>
-        <li>The last hold (80% PB) is meant to be hard. If you feel dizzy, tingling, or tunnel vision, let go immediately — that's low oxygen.</li>
-        <li>Leave at least one day after an O₂ table. Never do it on the same day as a CO₂ table or max test.</li>
-      </ol>
-    </details>
-    <details><summary>Recovery breathing</summary>
-      <p>Do it after <strong>every</strong> hold, in every session. It refills oxygen fast and keeps your blood pressure up so you don't get light-headed.</p>
-      <ol>
-        <li><strong>Exhale a little</strong>, quickly, about 1 second. Don't empty out.</li>
-        <li><strong>Inhale fast and full</strong> through the mouth.</li>
-        <li><strong>Hold and press</strong> for 2–3 seconds, like a gentle bear-down or a held “hk” in the throat.</li>
-        <li>Exhale slowly, then <strong>repeat 2–3×</strong>.</li>
-        <li>Then back to normal belly breathing. Sit for a moment before standing up.</li>
-      </ol>
-    </details>
-    <details><summary>Diaphragm contractions — what are they?</summary>
-      <p>Jerks in your belly or chest during a hold, like suppressed hiccups. They come from rising CO₂, not from running out of oxygen, so the first contraction is <strong>not</strong> a danger sign. Relax and let them roll. Tap <em>Contraction +1</em> when the first one hits: if it shows up later week after week, your CO₂ tolerance is improving.</p>
-    </details>
-    <details><summary>How to do a max test</summary>
-      <ol>
-        <li>2 minutes of calm belly breathing (or tap <em>Start hold now</em> to skip ahead).</li>
-        <li>Final breath, then hold. The timer counts up; the yellow dot on the ring marks your PB.</li>
-        <li>Tap <em>Done — I breathed</em> the moment you breathe, then 3 recovery breaths.</li>
-        <li>Hold as long as it stays comfortable, not to your absolute limit. Once a week is plenty.</li>
-      </ol>
+    <details><summary>Wonka Contraction Tables</summary>
+      <p>Instead of staring at a timer, you hold until you feel a set number of contractions (e.g., 5 contractions), then press &amp; hold the dial to release, take 1:00 of recovery/belly breathing, and repeat.</p>
     </details>
   </div>
 </div></section>
@@ -434,72 +422,100 @@ details p{font-size:15.5px}
   <h2>Safety — read this first</h2>
   <ul>
     <li><strong>Dry only.</strong> Never practise breath-holds in a pool, the sea, a bathtub, or while driving or standing. Low-oxygen blackout can happen without warning, and in water it kills.</li>
-    <li><strong>Don't hyperventilate</strong> (fast, deep breathing over and over) before a hold. It delays the urge to breathe without adding oxygen, so the blackout risk goes up.</li>
+    <li><strong>Don't hyperventilate</strong> before a hold. It delays the urge to breathe without adding oxygen, increasing blackout risk.</li>
     <li><strong>Stop</strong> if you feel dizzy, tingling, tunnel vision, confusion or chest pain.</li>
     <li>One table per day at most; never combine CO₂ and O₂ on the same day.</li>
-    <li>Heart, lung or blood-pressure conditions, epilepsy, or pregnancy? Talk to a doctor first.</li>
-    <li>Want to hold your breath in water? Take a certified freediving course and always dive with a trained buddy.</li>
   </ul>
 </div></section>
 
-<footer class="band" style="padding-top:0;background:#2a1a12"><div class="wrap">Your training data is stored in this browser only. Use the JSON backup to move it to another device.</div></footer>
+<footer class="band" style="padding-top:0;background:#2a1a12"><div class="wrap">Your training data is stored locally on this device (IndexedDB + localStorage). Use the JSON backup to move it to another device.</div></footer>
 
 <script>
 {
 const $=s=>document.querySelector(s);
 const fmt=s=>{s=Math.max(0,Math.round(s));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
 const store={get(k,d){try{const v=localStorage.getItem('apnea_'+k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem('apnea_'+k,JSON.stringify(v))}catch(e){}}};
+
+/* Lightweight IndexedDB wrapper for scalable history & HR time-series */
+const idb={
+  db:null,
+  open(){return new Promise(res=>{if(this.db)return res(this.db);try{const req=indexedDB.open('stillwater_db',1);req.onupgradeneeded=e=>{const d=e.target.result;if(!d.objectStoreNames.contains('kv'))d.createObjectStore('kv')};req.onsuccess=e=>{this.db=e.target.result;res(this.db)};req.onerror=()=>res(null)}catch(e){res(null)}})},
+  async get(k,def){const d=await this.open();if(!d)return store.get(k,def);return new Promise(res=>{try{const tx=d.transaction('kv','readonly'),req=tx.objectStore('kv').get(k);req.onsuccess=()=>res(req.result!==undefined?req.result:store.get(k,def));req.onerror=()=>res(store.get(k,def))}catch(e){res(store.get(k,def))}})},
+  async set(k,v){store.set(k,k==='hist'?v.slice(0,250):v);const d=await this.open();if(!d)return;try{const tx=d.transaction('kv','readwrite');tx.objectStore('kv').put(v,k)}catch(e){}}
+};
+
 const C=2*Math.PI*132;
 let pb=store.get('pb',90),hist=store.get('hist',[]),mode=store.get('mode','co2'),rounds=store.get('rounds',8),target=store.get('target',300);
-if(!['co2','o2','max','belly'].includes(mode))mode='co2';
+let lungVol=store.get('lungvol','full'),wonkaTarget=store.get('wonkac',5),breathPat=store.get('breathpat','4-0-6-0');
+if(!['co2','o2','wonka','max','belly'].includes(mode))mode='co2';
 let run=null,raf=0,ac=null,wl=null,clrArm=false,checkins=store.get('checkins',[]);
 
 const DESC={
- co2:'<p><strong>CO₂ table</strong> — fixed hold (50% of PB), rest drops by 15 s every round. Trains you to stay calm while the urge to breathe gets louder.</p>',
- o2:'<p><strong>O₂ table</strong> — fixed 2-minute rest, hold climbs from 50% to 80% of PB. Trains your body to cope with low oxygen.</p>',
- max:'<p><strong>Max test</strong> — 2 minutes of calm breathing (breathe-up), then hold as long as it stays comfortable. Tap <em>Done</em> the moment you breathe. Once a week max.</p>',
- belly:'<p><strong>Belly breathing</strong> — 5 minutes of guided diaphragmatic breathing, no holds: inhale 4 s (belly out), exhale 6 s. The base technique for every breathe phase. Fine every day.</p>'
+ co2:'<p><strong>CO₂ table</strong> — fixed hold (50% of effective PB), rest drops by 15 s every round. Trains tolerance to rising CO₂.</p>',
+ o2:'<p><strong>O₂ table</strong> — fixed 2-minute rest, hold climbs from 50% to 80% of effective PB. Trains adaptation to low oxygen.</p>',
+ wonka:'<p><strong>Wonka table</strong> — hold until you hit your target number of contractions, then press &amp; hold the dial (or tap Done) to take a 1:00 recovery break.</p>',
+ max:'<p><strong>Max test</strong> — 2 minutes of calm breathe-up, then hold as long as comfortable. Tap the ring on each contraction; hold ring 1s when done.</p>',
+ belly:'<p><strong>Guided breathwork</strong> — 5 minutes of paced breathing, no holds. Select Belly 4-6, Box 4-4-4-4, or Relax 4-7-8 above.</p>'
 };
 const TIPS={
- prep:['Before you start','Lie down or sit supported — never in water. Relax your jaw and shoulders. Keep an eye on this box: it changes with every phase.'],
+ prep:['Before you start','Lie down or sit supported — never in water. Relax your jaw and shoulders. During holds, tap the ring for contractions.'],
  recov:['Recovery breaths · 2–3×','Exhale a little → inhale fast and full → hold and press 2–3 s → slow exhale. Repeat.'],
  calm:['Belly breathing','Inhale through the nose, belly rises. Exhale slowly through the mouth, longer than the inhale. Follow the orb.'],
- last:['Final breath','Exhale slowly until nearly empty, then one full breath: belly first, then chest. Hold at the long beep.'],
- co2:['Hold · CO₂ table','Stay still and loose. The urge to breathe and contractions are the workout — let them pass, don\'t tense up. Release at the double beep.'],
+ last:['Final breath','Exhale slowly until nearly empty, then one full breath (or passive exhale for FRC). Hold at the long beep.'],
+ co2:['Hold · CO₂ table','Tap anywhere on the ring each time a contraction hits. Stay loose — fighting contractions burns oxygen.'],
  o2:['Hold · O₂ table','Total stillness, quiet mind. Dizzy, tingling or tunnel vision? Let go right away and do recovery breaths.'],
- max:['Hold · max test','Hold while it stays comfortable, not to your absolute limit. Tap Done the moment you breathe.'],
- settled:['Heart rate settled','Your heart has calmed to a low, steady level — the best moment to start. Exhale slowly, take your final breath, then tap Start hold now.'],
+ wonka:['Hold · Wonka table','Count your contractions by tapping the ring. Once you hit your target count, press & hold the ring 1s to release.'],
+ max:['Hold · max test','Hold while comfortable. Tap the ring on each contraction to measure Easy vs Struggle phases. Press & hold 1s to finish.'],
+ settled:['Heart rate settled','Your heart has calmed to a low, steady level — the best moment to start. Take your final breath and begin the hold.'],
  end:['Done','3 recovery breaths, then breathe normally. Sit for a moment before standing up.'],
- belly:['Belly breathing','One hand on your chest, one on your belly. Inhale 4 s: only the belly hand rises. Exhale 6 s through the mouth, slow like blowing through a straw.']
+ belly:['Guided cadence','Follow the expanding and contracting orb. Keep your shoulders heavy and jaw unclenched.']
 };
 
+function effPb(){return lungVol==='frc'?Math.max(15,Math.round(pb*0.5)):pb}
+function parseCadence(){const p=breathPat.split('-').map(Number);return{inh:p[0]||4,h1:p[1]||0,exh:p[2]||6,h2:p[3]||0,tot:(p[0]||4)+(p[1]||0)+(p[2]||6)+(p[3]||0)}}
+
 function table(m){
-  const r=[];
-  if(m==='co2'){const h=Math.round(pb*.5);for(let i=0;i<rounds;i++)r.push({rest:Math.max(15,120-15*i),hold:h})}
-  if(m==='o2'){for(let i=0;i<rounds;i++)r.push({rest:120,hold:Math.round(pb*(.5+.3*i/(rounds-1)))})}
+  const r=[],ep=effPb();
+  if(m==='co2'){const h=Math.round(ep*.5);for(let i=0;i<rounds;i++)r.push({rest:Math.max(15,120-15*i),hold:h})}
+  if(m==='o2'){for(let i=0;i<rounds;i++)r.push({rest:120,hold:Math.round(ep*(.5+.3*i/(rounds-1)))})}
+  if(m==='wonka'){for(let i=0;i<rounds;i++)r.push({rest:60,hold:Infinity,targetC:wonkaTarget})}
   return r;
 }
 function steps(m){
   if(m==='max')return[{t:'breathe',d:120},{t:'hold',d:Infinity}];
   if(m==='belly')return[{t:'belly',d:300}];
-  const s=[];table(m).forEach((x,i)=>s.push({t:'rest',d:x.rest,i},{t:'hold',d:x.hold,i}));
+  const s=[];table(m).forEach((x,i)=>s.push({t:'rest',d:x.rest,i},{t:'hold',d:x.hold,i,targetC:x.targetC}));
   s.push({t:'recover',d:60});return s;
 }
 
-/* audio, vibration, wake lock */
+/* audio, Web Speech API voice coach, vibration, wake lock */
 function initAudio(){try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();ac.resume()}catch(e){}}
 function beep(f,dur,n){if(!ac||!$('#snd').checked)return;n=n||1;try{for(let k=0;k<n;k++){const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+k*(dur+.1);o.frequency.value=f;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.3,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+dur);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+dur+.05)}}catch(e){}}
+function speak(txt){
+  if(!$('#voice').checked||!('speechSynthesis' in window))return;
+  try{window.speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(txt);u.rate=0.95;u.pitch=0.95;u.volume=0.85;window.speechSynthesis.speak(u)}catch(e){}
+}
 function buzz(p){if(!$('#vib').checked)return;try{navigator.vibrate&&navigator.vibrate(p)}catch(e){}}
 async function lock(){try{wl=await navigator.wakeLock.request('screen')}catch(e){}}
 function unlock(){try{wl&&wl.release()}catch(e){}wl=null}
+
+/* MediaSession API for earphone button hands-free contraction logging */
+function setupMediaSession(){
+  if(!('mediaSession' in navigator))return;
+  try{
+    navigator.mediaSession.metadata=new MediaMetadata({title:'Stillwater Apnea Session',artist:'Tap Play/Pause to log contraction'});
+    navigator.mediaSession.setActionHandler('play',()=>{if(run&&cur().t==='hold')contraction();else togglePause()});
+    navigator.mediaSession.setActionHandler('pause',()=>{if(run&&cur().t==='hold')contraction();else togglePause()});
+  }catch(e){}
+}
 
 /* runner */
 const now=()=>performance.now();
 const cur=()=>run.st[run.idx];
 const elapsed=()=>((run.paused?run.pausedAt:now())-run.t0)/1000;
 function start(){
-  initAudio();
-  run={st:steps(mode),idx:0,t0:now(),paused:false,contr:null,beeped:{},done:0,hr:[],rr:[],hstart:null,h10:null,T0:now(),pz:0,settled:false,w0:Date.now(),tl:[]};
+  initAudio();setupMediaSession();
+  run={st:steps(mode),idx:0,t0:now(),paused:false,contr:[],roundContr:[],holdDurs:[],beeped:{},spoken:{},done:0,hr:[],rr:[],hstart:null,h10:null,T0:now(),pz:0,settled:false,w0:Date.now(),tl:[]};
   run.tl.push([run.st[0].t,Date.now(),null,run.st[0].i]);
   lock();$('#msg').textContent='';cue();ui();loop();
 }
@@ -508,50 +524,74 @@ function loop(){
   const f=()=>{if(!run)return;
     if(!run.paused){const s=cur(),e=elapsed();
       if(s.d!==Infinity){const rem=s.d-e,r=Math.ceil(rem);
-        if([10,3,2,1].includes(r)&&!run.beeped[r]){run.beeped[r]=1;beep(r===10?620:880,.12)}
-        if(rem<=0){next();if(!run)return}}}
+        if([10,3,2,1].includes(r)&&!run.beeped[r]){
+          run.beeped[r]=1;beep(r===10?620:880,.12);
+          if(r===10&&s.t!=='hold')speak('Ten seconds, prepare final breath');
+        }
+        if(rem<=0){next();if(!run)return}
+      }else if(s.t==='hold'&&mode==='max'){
+        const m30=Math.floor(e/30);
+        if(m30>0&&!run.spoken[m30]){run.spoken[m30]=1;speak(fmt(m30*30).replace(':',' minutes ')+' seconds')}
+      }
+    }
     draw();raf=requestAnimationFrame(f)};
   raf=requestAnimationFrame(f);
 }
 function next(){
-  if(cur().t==='hold')run.done++;
+  const prev=cur();
+  if(prev.t==='hold'){run.done++;run.holdDurs.push(Math.round(elapsed()))}
   run.tl[run.tl.length-1][2]=Date.now();
-  run.idx++;run.t0=now();run.beeped={};
+  run.idx++;run.t0=now();run.beeped={};run.spoken={};run.roundContr=[];
   if(run.idx>=run.st.length){finish(true);return}
   run.tl.push([cur().t,Date.now(),null,cur().i]);
   cue();ui();
 }
 function cue(){
-  const t=cur().t;
-  if(t==='hold'){run.hstart=liveBpm();run.h10=null;beep(440,.6);buzz([400])}
-  else if(run.idx>0){beep(990,.15,2);buzz([120,80,120])}
+  const s=cur(),t=s.t;
+  if(t==='hold'){
+    run.hstart=liveBpm();run.h10=null;beep(440,.6);buzz([400]);
+    speak(mode==='wonka'?'Hold until '+wonkaTarget+' contractions':'Hold');
+  }else if(t==='rest'){
+    if(run.idx>0){beep(990,.15,2);buzz([120,80,120]);speak('Breathe. Round '+(s.i+1)+', '+fmt(s.d))}
+    else speak('Round 1, breathe for '+fmt(s.d));
+  }else if(t==='breathe'){
+    speak('Breathe up for 2 minutes');
+  }else if(t==='recover'){
+    beep(990,.15,2);buzz([120,80,120]);speak('Session complete. Take 3 recovery breaths');
+  }else if(t==='belly'){
+    speak('Begin guided breathwork');
+  }
 }
 function togglePause(){
   if(!run)return start();
-  if(run.paused){run.t0+=now()-run.pausedAt;run.pz+=now()-run.pausedAt;run.paused=false}
-  else{run.paused=true;run.pausedAt=now()}
+  if(run.paused){run.t0+=now()-run.pausedAt;run.pz+=now()-run.pausedAt;run.paused=false;speak('Resumed')}
+  else{run.paused=true;run.pausedAt=now();speak('Paused')}
   ui();
 }
 function finish(complete,holdSec){
-  const total=rounds,entry={d:Date.now(),m:mode,c:run.contr,pb:pb},hsum=hrSummary();if(hsum)entry.h=hsum;
+  const total=rounds;
+  const firstC=run.contr.length?run.contr[0]:null;
+  const entry={d:Date.now(),m:mode,c:firstC,cs:run.contr.length?run.contr:undefined,lv:lungVol,pb:pb};
+  if(run.holdDurs.length)entry.hd=run.holdDurs;
+  const hsum=hrSummary();if(hsum)entry.h=hsum;
   {const lt=run.tl[run.tl.length-1];if(lt&&lt[2]==null)lt[2]=Date.now();entry.tl={s:run.w0,st:run.tl.map(x=>[x[0],x[1]-run.w0,x[2]-run.w0,x[3]])}}
   let msg='';
   if(mode==='max'){
     if(holdSec==null){msg='Test stopped before the hold.'}
     else{entry.r=Math.round(holdSec);
-      if(entry.r>pb){msg='New PB! '+fmt(entry.r)+' — your tables just levelled up.';pb=entry.r;store.set('pb',pb);setPbInputs()}
-      else msg='Result: '+fmt(entry.r)+'. PB stays at '+fmt(pb)+'.';
-      if(entry.r>=target)msg+=' Goal reached — time to set a bigger one?';
-      hist.unshift(entry)}
+      if(lungVol==='full'&&entry.r>pb){msg='New PB! '+fmt(entry.r)+' — your tables just levelled up.';pb=entry.r;store.set('pb',pb);setPbInputs()}
+      else msg='Result: '+fmt(entry.r)+(lungVol==='frc'?' (FRC).':'. PB stays at '+fmt(pb)+'.');
+      if(lungVol==='full'&&entry.r>=target)msg+=' Goal reached — time to set a bigger one?';
+      hist.unshift(entry);speak('Hold finished. '+fmt(entry.r))}
   }else if(mode==='belly'){
     entry.r=complete?300:Math.round(holdSec||0);entry.c=null;
     if(entry.r>=30)hist.unshift(entry);
-    msg=complete?'5 minutes of belly breathing done. The more you practise, the more automatic it gets.':'Stopped after '+fmt(entry.r)+'.';
+    msg=complete?'5 minutes of breathwork done.':'Stopped after '+fmt(entry.r)+'.';
   }else{
     entry.r=run.done;entry.n=total;hist.unshift(entry);
     msg=complete?'Table complete — '+total+'/'+total+' rounds. Finish with recovery breaths.':'Stopped at round '+run.done+'/'+total+'.';
   }
-  hist=hist.slice(0,1000);store.set('hist',hist);
+  hist=hist.slice(0,2000);idb.set('hist',hist);
   cancelAnimationFrame(raf);run=null;unlock();beep(660,.3,3);buzz([200,100,200,100,200]);
   $('#msg').textContent=msg;ui();draw();renderTable();renderProgress();renderSess();
 }
@@ -568,12 +608,40 @@ function stopRun(){
   else finish(false);
 }
 function contraction(){
-  if(!run||cur().t!=='hold'||run.contr!=null)return;
-  run.contr=Math.round(elapsed());$('#con').textContent='First contraction '+fmt(run.contr);$('#con').disabled=true;
+  if(!run||cur().t!=='hold')return;
+  const sec=Math.round(elapsed());
+  if(run.roundContr.length&&sec-run.roundContr[run.roundContr.length-1]<2)return;
+  run.roundContr.push(sec);
+  if(cur().i==null||cur().i===0)run.contr.push(sec);
+  buzz([60]);
+  const cnt=run.roundContr.length;
+  $('#con').textContent='Contraction ('+cnt+') · last '+fmt(sec);
+  if(mode==='wonka'&&cnt>=wonkaTarget){
+    beep(740,.15,2);
+    speak(wonkaTarget+' contractions reached. Release when ready');
+  }
 }
 
+/* Hands-free dial gestures: tap anywhere = +1 contraction, long-press 900ms = finish/next hold */
+let pressTimer=null,longPressed=false;
+const dialEl=$('#dial');
+dialEl.addEventListener('pointerdown',e=>{
+  if(!run||cur().t!=='hold')return;
+  longPressed=false;
+  pressTimer=setTimeout(()=>{
+    longPressed=true;buzz([150]);
+    if(mode==='max'||mode==='wonka')act();
+  },900);
+});
+dialEl.addEventListener('pointerup',e=>{
+  clearTimeout(pressTimer);
+  if(!run||cur().t!=='hold')return;
+  if(!longPressed)contraction();
+});
+dialEl.addEventListener('pointercancel',()=>clearTimeout(pressTimer));
+
 /* drawing */
-const LAB={rest:'Breathe',hold:'Hold',breathe:'Breathe-up',recover:'Recover',belly:'Belly breathing'};
+const LAB={rest:'Breathe',hold:'Hold',breathe:'Breathe-up',recover:'Recover',belly:'Breathwork'};
 let lastTip='';
 function setTip(k,isHold){
   if(k===lastTip)return;lastTip=k;const t=TIPS[k],el=$('#tip');
@@ -581,20 +649,32 @@ function setTip(k,isHold){
 }
 function draw(){
   const arc=$('#arc'),orb=$('#orb');let frac=0,time,phase='Ready',sub='',isHold=false,tip='prep';
+  const cad=parseCadence();
   if(!run){
     const st=steps(mode);
-    time=mode==='max'?fmt(pb):fmt(st.reduce((a,x)=>a+(x.t==='recover'?0:x.d),0));
-    sub=mode==='max'?'Your PB · goal '+fmt(target):mode==='belly'?'Guided breathing · no holds':'Total time · '+rounds+' rounds';
+    time=mode==='max'?fmt(effPb()):mode==='wonka'?rounds+'×'+wonkaTarget+'c':fmt(st.reduce((a,x)=>a+(x.t==='recover'?0:x.d),0));
+    sub=mode==='max'?(lungVol==='frc'?'FRC mode · ':'')+'PB '+fmt(pb)+' · goal '+fmt(target):mode==='belly'?'Guided cadence '+breathPat:'Total time · '+rounds+' rounds';
     orb.style.transform='translate(-50%,-50%) scale(.72)';
     if(mode==='belly')tip='belly';
   }else{
     const s=cur(),e=elapsed();isHold=s.t==='hold';
     phase=LAB[s.t]+(s.i!=null?' · round '+(s.i+1)+'/'+rounds:'')+(run.paused?' · paused':'');
-    const p=e%10,inh=p<4;
-    const cueTxt=inh?'Inhale… '+Math.ceil(4-p):'Exhale… '+Math.ceil(10-p);
-    if(s.d===Infinity){frac=Math.min(1,e/target);time=fmt(e);sub=e>=target?'Goal '+fmt(target)+' smashed!':e>pb?'Past your PB of '+fmt(pb)+'!':'PB '+fmt(pb)+' · goal '+fmt(target);tip='max'}
-    else{frac=e/s.d;const rem=s.d-e;time=fmt(Math.ceil(rem));
-      if(isHold){sub='Hold until the double beep';tip=mode}
+    const p=e%cad.tot;
+    let cueTxt='',sc=.72;
+    if(p<cad.inh){cueTxt='Inhale… '+Math.ceil(cad.inh-p);sc=.6+.4*(p/cad.inh)}
+    else if(p<cad.inh+cad.h1){cueTxt='Hold… '+Math.ceil(cad.inh+cad.h1-p);sc=1}
+    else if(p<cad.inh+cad.h1+cad.exh){const ep=p-cad.inh-cad.h1;cueTxt='Exhale… '+Math.ceil(cad.exh-ep);sc=1-.4*(ep/cad.exh)}
+    else{const hp=p-cad.inh-cad.h1-cad.exh;cueTxt='Hold empty… '+Math.ceil(cad.h2-hp);sc=.6}
+
+    if(s.d===Infinity){
+      frac=mode==='wonka'?Math.min(1,run.roundContr.length/wonkaTarget):Math.min(1,e/target);
+      time=fmt(e);
+      if(mode==='wonka')sub='Contractions: '+run.roundContr.length+' / '+wonkaTarget;
+      else sub=e>=target?'Goal '+fmt(target)+' smashed!':e>pb?'Past your PB of '+fmt(pb)+'!':'PB '+fmt(pb)+' · goal '+fmt(target);
+      tip=mode==='wonka'?'wonka':'max';
+    }else{
+      frac=e/s.d;const rem=s.d-e;time=fmt(Math.ceil(rem));
+      if(isHold){sub=run.roundContr.length?'Contractions: '+run.roundContr.length:'Hold until double beep';tip=mode}
       else if(s.t==='recover'){sub='Then breathe normally';tip='end'}
       else if(s.t==='belly'){sub=cueTxt;tip='belly'}
       else{
@@ -602,16 +682,19 @@ function draw(){
         if(rem<=10){sub='Get ready — final breath';tip='last'}
         else if(afterHold&&e<Math.min(15,s.d-10)){sub='Recovery breaths first';tip='recov'}
         else{sub=cueTxt;tip='calm'}
-      }}
+      }
+    }
     if(isHold)orb.style.transform='translate(-50%,-50%) scale(.6)';
-    else{const sc=inh?.6+.4*(p/4):1-.4*((p-4)/6);orb.style.transform='translate(-50%,-50%) scale('+sc.toFixed(3)+')'}
+    else orb.style.transform='translate(-50%,-50%) scale('+sc.toFixed(3)+')';
   }
   const ss=settleState();
-  if(ss&&ss.ok){tip='settled';if(!run.settled){run.settled=true;beep(520,.3)}}
+  if(ss&&ss.ok){tip='settled';if(!run.settled){run.settled=true;beep(520,.3);speak('Heart rate settled. Ready when you are')}}
   setTip(tip,isHold);
   arc.setAttribute('stroke-dashoffset',(C*(1-frac)).toFixed(1));
   arc.setAttribute('stroke',isHold?'#ff7a59':'#2ec4c4');
   orb.classList.toggle('hold',isHold);
+  dialEl.classList.toggle('active-hold',isHold);
+  $('#dialhint').hidden=!isHold;
   $('#phase').textContent=phase;$('#phase').classList.toggle('hold',isHold);
   $('#time').textContent=time;$('#sub').textContent=sub;
   const lb=liveBpm();let hl='';
@@ -639,22 +722,38 @@ function ui(){
   $('#go').textContent=!running?'Start':run.paused?'Resume':'Pause';
   $('#stop').disabled=!running;
   document.querySelectorAll('.tabs button').forEach(b=>{b.setAttribute('aria-pressed',b.dataset.m===mode);b.disabled=running&&b.dataset.m!==mode});
-  ['#pbm','#pbs','#rounds','#goal'].forEach(s=>$(s).disabled=running);
+  ['#pbm','#pbs','#rounds','#goal','#lungvol','#wonkac','#breathpat'].forEach(s=>$(s).disabled=running);
+  $('#wrap-lung').hidden=mode==='belly'||mode==='wonka';
+  $('#wrap-wonka').hidden=mode!=='wonka';
+  $('#wrap-breath').hidden=mode!=='belly';
   const a=$('#act'),c=$('#con');
   if(running){const t=cur().t;
-    a.hidden=mode==='belly';a.textContent=mode==='max'?(t==='breathe'?'Start hold now':'Done — I breathed'):'Skip';
-    if(mode==='max'&&t==='hold'){a.className='go';$('#go').hidden=true}else{a.className='';$('#go').hidden=false}
-    c.hidden=t!=='hold';if(t==='hold'&&run.contr==null){c.disabled=false;c.textContent='Contraction +1'}
+    a.hidden=mode==='belly';
+    a.textContent=mode==='max'?(t==='breathe'?'Start hold now':'Done — I breathed'):(mode==='wonka'&&t==='hold'?'Done hold → Rest':'Skip');
+    if((mode==='max'||mode==='wonka')&&t==='hold'){a.className='go';$('#go').hidden=true}else{a.className='';$('#go').hidden=false}
+    c.hidden=t!=='hold';
+    if(t==='hold'){c.disabled=false;c.textContent='Contraction ('+run.roundContr.length+')'}
   }else{a.hidden=true;c.hidden=true;$('#go').hidden=false;a.className=''}
 }
 
 /* tables, progress, log */
 function renderTable(){
   $('#desc').innerHTML=DESC[mode];
-  const t=$('#tbl');
-  if(mode==='belly'){t.innerHTML='<thead><tr><th>Phase</th><th>Time</th></tr></thead><tbody><tr><td>Inhale through the nose (belly out)</td><td>4 s</td></tr><tr><td>Exhale through the mouth (belly in)</td><td>6 s</td></tr><tr><td>Repeat</td><td>5:00</td></tr></tbody>';}
-  else if(mode==='max'){t.innerHTML='<thead><tr><th>Phase</th><th>Time</th></tr></thead><tbody><tr><td>Breathe-up</td><td>2:00</td></tr><tr><td>Hold</td><td class="h">as long as it\'s comfortable</td></tr></tbody>';}
-  else t.innerHTML='<thead><tr><th>Round</th><th>Breathe</th><th>Hold</th></tr></thead><tbody>'+table(mode).map((r,i)=>'<tr><td>'+(i+1)+'</td><td>'+fmt(r.rest)+'</td><td class="h">'+fmt(r.hold)+'</td></tr>').join('')+'</tbody>';
+  const t=$('#tbl'),cad=parseCadence();
+  if(mode==='belly'){
+    t.innerHTML='<thead><tr><th>Phase</th><th>Time</th></tr></thead><tbody>'
+      +'<tr><td>Inhale through nose</td><td>'+cad.inh+' s</td></tr>'
+      +(cad.h1?'<tr><td>Hold full</td><td>'+cad.h1+' s</td></tr>':'')
+      +'<tr><td>Exhale through mouth</td><td>'+cad.exh+' s</td></tr>'
+      +(cad.h2?'<tr><td>Hold empty</td><td>'+cad.h2+' s</td></tr>':'')
+      +'<tr><td>Total session</td><td>5:00</td></tr></tbody>';
+  }else if(mode==='max'){
+    t.innerHTML='<thead><tr><th>Phase</th><th>Time</th></tr></thead><tbody><tr><td>Breathe-up</td><td>2:00</td></tr><tr><td>Hold ('+(lungVol==='frc'?'FRC empty lung':'Full lungs')+')</td><td class="h">as long as comfortable</td></tr></tbody>';
+  }else if(mode==='wonka'){
+    t.innerHTML='<thead><tr><th>Round</th><th>Breathe</th><th>Hold Target</th></tr></thead><tbody>'+table(mode).map((r,i)=>'<tr><td>'+(i+1)+'</td><td>'+fmt(r.rest)+'</td><td class="h">'+r.targetC+' contractions</td></tr>').join('')+'</tbody>';
+  }else{
+    t.innerHTML='<thead><tr><th>Round</th><th>Breathe</th><th>Hold'+(lungVol==='frc'?' (FRC)':'')+'</th></tr></thead><tbody>'+table(mode).map((r,i)=>'<tr><td>'+(i+1)+'</td><td>'+fmt(r.rest)+'</td><td class="h">'+fmt(r.hold)+'</td></tr>').join('')+'</tbody>';
+  }
   $('#pbhint').textContent=pb<30?'Enter your PB from a max test — or just run a max test first.':'PB '+fmt(pb)+' · '+(pb>=target?'goal of '+fmt(target)+' reached — raise the bar?':fmt(target-pb)+' to go to '+fmt(target));
   ticks();draw();
 }
@@ -672,9 +771,13 @@ function renderProgress(){
   h+='<div class="pin" style="left:'+Math.max(8,Math.min(92,p*100)).toFixed(1)+'%">PB '+fmt(pb)+'</div>';
   $('#track').innerHTML=h;
   $('#ptitle').textContent=pb>=target?'Goal of '+fmt(target)+' reached — PB '+fmt(pb):'PB '+fmt(pb)+' — '+Math.round(p*100)+'% of the way to '+fmt(target);
-  const mx=hist.filter(x=>x.m==='max').slice(0,8);
-  $('#hbars').innerHTML=mx.length?mx.map(x=>'<div class="hb"><span>'+dstr(x.d)+'</span><span class="bg"><b style="width:'+Math.min(100,x.r/target*100).toFixed(1)+'%"></b></span><span>'+fmt(x.r)+'</span></div>').join('')+'<p class="small mute">Full width = your goal ('+fmt(target)+')</p>':'<p class="mute">No max tests yet. Run one to set your starting point.</p>';
-  $('#hist').innerHTML=hist.length?'<thead><tr><th>Date</th><th>Session</th><th>Result</th><th>1st contraction</th><th>Heart</th></tr></thead><tbody>'+hist.slice(0,12).map(x=>'<tr><td>'+dstr(x.d)+'</td><td>'+NM[x.m]+'</td><td>'+(x.m==='max'||x.m==='belly'?fmt(x.r):x.r+'/'+x.n)+'</td><td>'+(x.c!=null?fmt(x.c):'—')+'</td><td>'+heartCell(x.h)+'</td></tr>').join('')+'</tbody>':'<tbody><tr><td class="mute">No sessions yet.</td></tr></tbody>';
+  const mx=hist.filter(x=>x.m==='max'&&x.lv!=='frc').slice(0,8);
+  $('#hbars').innerHTML=mx.length?mx.map(x=>'<div class="hb"><span>'+dstr(x.d)+'</span><span class="bg"><b style="width:'+Math.min(100,x.r/target*100).toFixed(1)+'%"></b></span><span>'+fmt(x.r)+'</span></div>').join('')+'<p class="small mute">Full width = your goal ('+fmt(target)+')</p>':'<p class="mute">No full-lung max tests yet. Run one to set your starting point.</p>';
+  $('#hist').innerHTML=hist.length?'<thead><tr><th>Date</th><th>Session</th><th>Result</th><th>Contractions (1st / Total)</th><th>Heart</th></tr></thead><tbody>'+hist.slice(0,12).map(x=>{
+    const cTxt=x.c!=null?fmt(x.c)+(x.cs&&x.cs.length>1?' ('+x.cs.length+'×)':''):'—';
+    const resTxt=(x.m==='max'||x.m==='belly')?fmt(x.r)+(x.lv==='frc'?' FRC':''):x.r+'/'+x.n+(x.lv==='frc'?' FRC':'');
+    return '<tr><td>'+dstr(x.d)+'</td><td>'+NM[x.m]+'</td><td>'+resTxt+'</td><td>'+cTxt+'</td><td>'+heartCell(x.h)+'</td></tr>';
+  }).join('')+'</tbody>':'<tbody><tr><td class="mute">No sessions yet.</td></tr></tbody>';
   $('#clr').hidden=!hist.length;
   renderHeader();renderAnalysis();drawChart();drawCard();
 }
@@ -698,19 +801,23 @@ $('#con').addEventListener('click',contraction);
 $('#pbm').addEventListener('change',readPb);$('#pbs').addEventListener('change',readPb);
 $('#goal').addEventListener('change',e=>{target=+e.target.value;store.set('target',target);renderTable();renderProgress()});
 $('#rounds').addEventListener('change',e=>{rounds=+e.target.value;store.set('rounds',rounds);renderTable()});
+$('#lungvol').addEventListener('change',e=>{lungVol=e.target.value;store.set('lungvol',lungVol);renderTable()});
+$('#wonkac').addEventListener('change',e=>{wonkaTarget=+e.target.value;store.set('wonkac',wonkaTarget);renderTable()});
+$('#breathpat').addEventListener('change',e=>{breathPat=e.target.value;store.set('breathpat',breathPat);renderTable()});
+
 $('#clr').addEventListener('click',()=>{
   if(!clrArm){clrArm=true;$('#clr').textContent='Sure? Tap again to clear';setTimeout(()=>{clrArm=false;$('#clr').textContent='Clear history'},4000);return}
-  hist=[];store.set('hist',hist);clrArm=false;$('#clr').textContent='Clear history';renderProgress();
+  hist=[];idb.set('hist',hist);clrArm=false;$('#clr').textContent='Clear history';renderProgress();
 });
-document.addEventListener('keydown',e=>{if(e.code==='Space'&&e.target===document.body){e.preventDefault();if(run&&mode==='max'&&cur().t==='hold')act();else togglePause()}});
+document.addEventListener('keydown',e=>{if(e.code==='Space'&&e.target===document.body){e.preventDefault();if(run&&cur().t==='hold')contraction();else togglePause()}});
 document.addEventListener('visibilitychange',()=>{if(run&&document.visibilityState==='visible')lock()});
 
 /* analysis */
-const DAY=864e5,NM={co2:'CO₂ table',o2:'O₂ table',max:'Max test',belly:'Belly breathing'},COL={co2:'#2ec4c4',o2:'#ffd166',max:'#ff7a59',belly:'#8fb3bb'};
+const DAY=864e5,NM={co2:'CO₂ table',o2:'O₂ table',wonka:'Wonka table',max:'Max test',belly:'Breathwork'},COL={co2:'#2ec4c4',o2:'#ffd166',wonka:'#a78bfa',max:'#ff7a59',belly:'#8fb3bb'};
 function dstr(t){return new Date(t).toLocaleDateString('en-GB',{day:'numeric',month:'short'})}
 const sg=v=>(v>=0?'+':'−')+fmt(Math.abs(v));
 function stats(){
-  const nw=Date.now(),mx=hist.filter(x=>x.m==='max').sort((a,b)=>a.d-b.d);
+  const nw=Date.now(),mx=hist.filter(x=>x.m==='max'&&x.lv!=='frc').sort((a,b)=>a.d-b.d);
   const s={mx,n7:hist.filter(x=>nw-x.d<7*DAY).length,n30:hist.filter(x=>nw-x.d<30*DAY).length,n28:hist.filter(x=>nw-x.d<28*DAY).length};
   s.first=mx[0]||null;s.gain=s.first?pb-s.first.r:null;s.lastMax=mx.length?mx[mx.length-1]:null;
   s.slope=null;s.eta=null;
@@ -719,8 +826,19 @@ function stats(){
       xs.forEach((x,i)=>{nu+=(x-ax)*(ys[i]-ay);de+=(x-ax)**2});
       if(de>0){s.slope=nu/de*7;s.fitNow=ay+nu/de*((nw-t0)/DAY-ax)}}}
   if(pb<target&&s.slope>0.5){const base=Math.max(pb,s.fitNow||0);s.eta=nw+(target-base)/s.slope*7*DAY}
-  const co=hist.filter(x=>x.m==='co2'&&x.c!=null).sort((a,b)=>a.d-b.d);s.cDelta=null;
+  const co=hist.filter(x=>(x.m==='co2'||x.m==='wonka')&&x.c!=null).sort((a,b)=>a.d-b.d);s.cDelta=null;
   if(co.length>=4){const k=Math.min(3,Math.floor(co.length/2)),av=a=>a.reduce((p,x)=>p+x.c,0)/a.length;s.cFirst=av(co.slice(0,k));s.cLast=av(co.slice(-k));s.cDelta=s.cLast-s.cFirst}
+  /* Easy vs Struggle phase on max tests with contractions */
+  const mxc=mx.filter(x=>x.c!=null&&x.r>x.c);
+  if(mxc.length){
+    const last=mxc[mxc.length-1];
+    s.easyPct=Math.round((last.c/last.r)*100);
+    s.struggleSec=last.r-last.c;
+    if(last.cs&&last.cs.length>=3){
+      const span=last.r-last.cs[0];
+      s.cRate=span>0?((last.cs.length-1)/(span/60)).toFixed(1):null;
+    }
+  }
   const tb=m=>{const a=hist.filter(x=>x.m===m&&x.n).slice(0,5);return a.length?a.reduce((p,x)=>p+x.r/x.n,0)/a.length:null};
   s.co2c=tb('co2');s.o2c=tb('o2');
   s.mix={};hist.filter(x=>nw-x.d<30*DAY).forEach(x=>s.mix[x.m]=(s.mix[x.m]||0)+1);
@@ -732,28 +850,26 @@ function renderAnalysis(){
     ['Personal best',fmt(pb),Math.round(Math.min(1,pb/target)*100)+'% of '+g],
     ['Gained since first test',s.gain!=null?sg(s.gain):'—',s.first?'from '+fmt(s.first.r)+' · '+dstr(s.first.d):'no max test yet'],
     ['Progress rate',s.slope!=null?(s.slope>=0?'+':'−')+Math.abs(Math.round(s.slope))+' s/week':'—',s.slope!=null?'trend from '+s.mx.length+' max tests':'needs ≥2 tests, ≥3 days apart'],
-    ['Projected '+g,pb>=target?'Reached':s.eta?new Date(s.eta).toLocaleDateString('en-GB',{month:'short',year:'numeric'}):'—',pb>=target?'set a bigger goal?':s.eta?'rough estimate from your trend':'no upward trend yet'],
+    ['Easy / Struggle split',s.easyPct!=null?s.easyPct+'% / '+(100-s.easyPct)+'%':'—',s.struggleSec!=null?'struggle phase: '+fmt(s.struggleSec):'tap dial on contractions'],
     ['Sessions 7 / 30 days',s.n7+' / '+s.n30,'avg '+(s.n28/4).toFixed(1)+' per week']];
   $('#kpis').innerHTML=K.map(k=>'<div class="kpi"><div class="l">'+k[0]+'</div><div class="v">'+k[1]+'</div><div class="l">'+k[2]+'</div></div>').join('');
   $('#atitle').textContent=!s.mx.length?'Training analysis — start with a max test':s.slope>0?'Your PB is climbing about '+Math.round(s.slope)+' seconds a week':'Training analysis · PB '+fmt(pb);
   const I=[];
   if(!s.mx.length)I.push('No max test yet. Run one to set your baseline — every table and stat here depends on your PB.');
   if(pb>=target)I.push('You\'ve hit your '+g+' goal. Raise it in the settings to keep the progress bar honest.');
-  if(s.lastMax&&nw-s.lastMax.d>10*DAY)I.push('Last max test was '+Math.floor((nw-s.lastMax.d)/DAY)+' days ago. Retest this week so your tables match where you are now.');
-  if(s.slope!=null&&s.slope>0)I.push('Trending up about '+Math.round(s.slope)+' s per week. Gains usually slow down past 3–4 minutes, so the projected date may slide.');
-  if(s.slope!=null&&s.slope<=0)I.push('Max tests aren\'t climbing yet. Check your sleep, don\'t test when tired, and keep at least 3 sessions a week.');
-  if(s.cDelta!=null)I.push(s.cDelta>0?'Your first CO₂-table contraction now arrives '+Math.round(s.cDelta)+' s later ('+fmt(s.cFirst)+' → '+fmt(s.cLast)+'). CO₂ tolerance is improving.':'Your first CO₂-table contraction hasn\'t moved later yet ('+fmt(s.cFirst)+' → '+fmt(s.cLast)+'). Focus on total relaxation during holds.');
-  else I.push('Tap “Contraction +1” during CO₂ tables. After 4 sessions, your CO₂-tolerance trend shows up here.');
+  if(s.easyPct!=null){
+    I.push('Latest max test split: '+s.easyPct+'% Easy-Going Phase (before 1st contraction) and '+(100-s.easyPct)+'% Struggle Phase ('+fmt(s.struggleSec)+').'+(s.cRate?' Contraction frequency averaged '+s.cRate+' per minute during the struggle phase.':''));
+  }
+  if(s.cDelta!=null)I.push(s.cDelta>0?'Your first CO₂ contraction now arrives '+Math.round(s.cDelta)+' s later ('+fmt(s.cFirst)+' → '+fmt(s.cLast)+'). CO₂ tolerance is improving.':'Your first CO₂ contraction hasn\'t moved later yet ('+fmt(s.cFirst)+' → '+fmt(s.cLast)+'). Focus on total relaxation during holds.');
+  else I.push('Tap anywhere on the dial during holds to log contractions. After 4 sessions, your Easy/Struggle phase & CO₂ trends appear here.');
   if(s.co2c!=null&&s.co2c<.75)I.push('You\'re often not finishing CO₂ tables (avg '+Math.round(s.co2c*100)+'% of rounds). Drop your PB by 10–15 s for now.');
-  if(s.o2c!=null&&s.o2c<.75)I.push('O₂ tables often end early (avg '+Math.round(s.o2c*100)+'% of rounds). Your PB is set too high for the tables — lower it a bit.');
-  if(s.co2c===1&&s.o2c===1&&s.lastMax&&nw-s.lastMax.d>5*DAY)I.push('Your recent CO₂ and O₂ tables were all completed. Time for a max test to bump your PB.');
+  if(s.o2c!=null&&s.o2c<.75)I.push('O₂ tables often end early (avg '+Math.round(s.o2c*100)+'% of rounds). Lower your PB setting slightly.');
   const hd=hist.filter(x=>x.h&&x.h.drop!=null).sort((a,b)=>a.d-b.d);
-  if(hd.length){const L5=hd.slice(-5),av=Math.round(L5.reduce((a,x)=>a+x.h.drop,0)/L5.length);let t='Dive reflex: your heart rate drops '+av+'% on average during holds (last '+L5.length+' sessions with heart-rate data).';
-    if(hd.length>=6){const f=Math.round(hd.slice(0,3).reduce((a,x)=>a+x.h.drop,0)/3),l=Math.round(hd.slice(-3).reduce((a,x)=>a+x.h.drop,0)/3);t+=l>f?' It\'s getting stronger: '+f+'% → '+l+'%.':' Steady at around '+l+'%.'}
+  if(hd.length){const L5=hd.slice(-5),av=Math.round(L5.reduce((a,x)=>a+x.h.drop,0)/L5.length);let t='Dive reflex: your heart rate drops '+av+'% on average during holds (last '+L5.length+' sessions).';
+    const lat=L5.map(x=>x.h.lat).filter(v=>v!=null);if(lat.length)t+=' Onset latency averages '+Math.round(lat.reduce((a,v)=>a+v,0)/lat.length)+' s into the hold.';
     I.push(t)}
   const byLv={go:[],mod:[],easy:[]};s.mx.forEach(x=>{const r=readinessFor(dayKey(x.d));if(r)byLv[r.level].push(x.r)});
-  if(byLv.go.length>=2&&(byLv.mod.length+byLv.easy.length)>=2){const a=byLv.go.reduce((p,v)=>p+v,0)/byLv.go.length,lo=[...byLv.mod,...byLv.easy],b=lo.reduce((p,v)=>p+v,0)/lo.length;I.push('Max tests on “good to go” mornings average '+fmt(a)+' vs '+fmt(b)+' on lower-readiness days. '+(a>b?'Your check-in is a useful predictor — save max tests for green days.':'Readiness isn\'t making a clear difference yet.'))}
-  if(s.n7>6)I.push('More than 6 sessions in 7 days. Keep rest days — adaptation happens while you recover.');
+  if(byLv.go.length>=2&&(byLv.mod.length+byLv.easy.length)>=2){const a=byLv.go.reduce((p,v)=>p+v,0)/byLv.go.length,lo=[...byLv.mod,...byLv.easy],b=lo.reduce((p,v)=>p+v,0)/lo.length;I.push('Max tests on “good to go” mornings average '+fmt(a)+' vs '+fmt(b)+' on lower-readiness days.')}
   $('#ins').innerHTML=I.map(t=>'<li>'+t+'</li>').join('');
   const tot=s.n30||1;
   $('#mix').innerHTML=s.n30?Object.keys(NM).map(k=>'<div class="hb"><span>'+NM[k]+'</span><span class="bg"><b style="width:'+((s.mix[k]||0)/tot*100).toFixed(1)+'%;background:'+COL[k]+'"></b></span><span>'+(s.mix[k]||0)+'</span></div>').join(''):'<p class="mute">No sessions in the last 30 days.</p>';
@@ -763,7 +879,7 @@ function renderAnalysis(){
 const chart=$('#chart');
 function drawChart(){
   const W=chart.clientWidth,H=chart.clientHeight;if(!W||!H)return;
-  const mx=hist.filter(x=>x.m==='max').sort((a,b)=>a.d-b.d);
+  const mx=hist.filter(x=>x.m==='max'&&x.lv!=='frc').sort((a,b)=>a.d-b.d);
   if(!mx.length){chart.innerHTML='<text x="'+W/2+'" y="'+H/2+'" text-anchor="middle" fill="#93b7bf" font-size="15">Your chart appears after the first max test</text>';return}
   const L=46,R=18,T=26,B=34,narrow=W<520,t0=mx[0].d,t1=Math.max(mx[mx.length-1].d,t0+7*DAY);
   const ymax=Math.max(target,...mx.map(x=>x.r))*1.08,X=t=>L+(t-t0)/(t1-t0)*(W-L-R),Y=v=>T+(1-v/ymax)*(H-T-B);
@@ -785,7 +901,6 @@ const roChart=new ResizeObserver(drawChart);roChart.observe(chart);
 
 /* Instagram card */
 let cardFmt=store.get('cardfmt','feed');const cv=document.createElement('canvas');
-function rr(x,a,b,w,h,r){x.beginPath();if(x.roundRect)x.roundRect(a,b,w,h,r);else x.rect(a,b,w,h);x.fill()}
 let cardTpl=store.get('cardtpl','progress');
 function avgDrop(){const a=hist.filter(x=>x.h&&x.h.drop!=null).slice(0,5);return a.length?Math.round(a.reduce((p,x)=>p+x.h.drop,0)/a.length):null}
 function drawCard(){
@@ -793,11 +908,10 @@ function drawCard(){
   const F='Sora, Manrope, sans-serif',M=84,INK='#e7f5f6',MU='#93b7bf',TE='#2ec4c4',CO='#ff7a59',YE='#ffd166';
   const T=(t,px,py,f,c,al)=>{x.font=f;x.fillStyle=c;x.textAlign=al||'left';x.fillText(t,px,py)};
   const box=(bx,by,bw,bh,r,fill,stroke)=>{x.beginPath();if(x.roundRect)x.roundRect(bx,by,bw,bh,r);else x.rect(bx,by,bw,bh);if(fill){x.fillStyle=fill;x.fill()}if(stroke){x.strokeStyle=stroke;x.lineWidth=2;x.stroke()}};
-  /* background: depth gradient, surface glow, light caustics */
   let g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,'#0b4a60');g.addColorStop(.45,'#05293a');g.addColorStop(1,'#020e14');x.fillStyle=g;x.fillRect(0,0,W,H);
   g=x.createRadialGradient(W*.8,-60,20,W*.8,-60,H*.6);g.addColorStop(0,'rgba(120,230,230,.28)');g.addColorStop(1,'rgba(120,230,230,0)');x.fillStyle=g;x.fillRect(0,0,W,H);
   x.lineWidth=3;for(let k=0;k<7;k++){x.strokeStyle='rgba(190,250,250,'+(.07-k*.008)+')';x.beginPath();for(let px=0;px<=W;px+=20){const py=60+k*46+Math.sin(px/140+k*1.7)*14+Math.sin(px/53+k)*5;px?x.lineTo(px,py):x.moveTo(px,py)}x.stroke()}
-    const top=story?230:104,bottom=story?H-230:H-64;
+  const top=story?230:104,bottom=story?H-230:H-64;
   T('Stillwater',M,top,'700 34px '+F,TE);
   T(new Date().toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'}),W-M,top,'500 30px '+F,MU,'right');
   const p=Math.min(1,pb/target),pct=pb>=target?'Goal reached':Math.round(p*100)+'% there',drop=avgDrop();
@@ -824,8 +938,8 @@ function drawCard(){
       T(NM[m]+' · '+new Date(d).toLocaleDateString('en-GB',{day:'numeric',month:'short'}),M,y,'500 36px '+F,MU);
       const hero=e?(e.m==='max'||e.m==='belly'?fmt(e.r):e.r+'/'+e.n):(L.holds&&L.holds[0]?fmt(L.holds[0].dur):'—');
       const hs=story?280:230;y+=hs*.8;T(hero,M-6,y,'700 '+hs+'px '+F,INK);
-      if(e){const tag=e.m==='max'?(e.r>=(e.pb||pb)&&e.r>=pb?'New personal best':'PB '+fmt(pb)):e.m==='belly'?'belly breathing':'rounds complete';x.font='700 '+hs+'px '+F;const hw=x.measureText(hero).width;
-        if(M+hw+40+300<W-M){T(tag,M+hw+36,y-hs*.52,'700 34px '+F,e.m==='max'&&tag.startsWith('New')?YE:TE);T(e.m==='max'?'hold time':e.m==='belly'?'guided':'CO₂/O₂ table',M+hw+36,y-hs*.52+44,'500 28px '+F,MU)}
+      if(e){const tag=e.m==='max'?(e.r>=(e.pb||pb)&&e.r>=pb?'New personal best':'PB '+fmt(pb)):e.m==='belly'?'guided breathwork':'rounds complete';x.font='700 '+hs+'px '+F;const hw=x.measureText(hero).width;
+        if(M+hw+40+300<W-M){T(tag,M+hw+36,y-hs*.52,'700 34px '+F,e.m==='max'&&tag.startsWith('New')?YE:TE);T(e.m==='max'?'hold time':e.m==='belly'?'breathwork':NM[m],M+hw+36,y-hs*.52+44,'500 28px '+F,MU)}
         else{y+=56;T(tag,M,y,'700 34px '+F,TE)}}
       y+=story?90:60;
       const ch=Math.max(220,(bottom-90)-(y+(story?230:190))-60);
@@ -879,12 +993,12 @@ let dl=null;
 const xmsg=t=>{$('#xmsg').textContent=t};
 const pad=n=>String(n).padStart(2,'0');
 function toCSV(){
-  const rows=[['date','time','session','result','result_seconds','rounds_done','rounds_total','first_contraction','first_contraction_seconds','pb_at_time_seconds','goal_seconds','hr_avg_bpm','hr_hold_start_bpm','hr_hold_min_bpm','hr_drop_pct','rmssd_ms','morning_resting_hr','body_battery','morning_hrv_ms']];
+  const rows=[['date','time','session','lung_vol','result','result_seconds','rounds_done','rounds_total','first_contraction','first_contraction_seconds','total_contractions','pb_at_time_seconds','goal_seconds','hr_avg_bpm','hr_hold_start_bpm','hr_hold_min_bpm','hr_drop_pct','rmssd_ms','morning_resting_hr','body_battery','morning_hrv_ms']];
   [...hist].sort((a,b)=>a.d-b.d).forEach(x=>{const d=new Date(x.d),timed=x.m==='max'||x.m==='belly';
-    rows.push([d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate()),pad(d.getHours())+':'+pad(d.getMinutes()),NM[x.m].replace('₂','2'),timed?fmt(x.r):x.r+' of '+x.n,timed?x.r:'',timed?'':x.r,timed?'':x.n,x.c!=null?fmt(x.c):'',x.c!=null?x.c:'',x.pb||'',target,...(()=>{const h=x.h||{},c=checkins.find(k=>k.day===dayKey(x.d))||{};return[h.avg??'',h.hs??'',h.hm??'',h.drop??'',h.rmssd??'',c.rhr??'',c.bb??'',c.hrv??'']})()])});
+    rows.push([d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate()),pad(d.getHours())+':'+pad(d.getMinutes()),NM[x.m].replace('₂','2'),x.lv||'full',timed?fmt(x.r):x.r+' of '+x.n,timed?x.r:'',timed?'':x.r,timed?'':x.n,x.c!=null?fmt(x.c):'',x.c!=null?x.c:'',x.cs?x.cs.length:'',x.pb||'',target,...(()=>{const h=x.h||{},c=checkins.find(k=>k.day===dayKey(x.d))||{};return[h.avg??'',h.hs??'',h.hm??'',h.drop??'',h.rmssd??'',c.rhr??'',c.bb??'',c.hrv??'']})()])});
   return rows.map(r=>r.join(',')).join('\n');
 }
-const toJSON=()=>JSON.stringify({app:'stillwater-apnea',version:3,exported:new Date().toISOString(),pb,target,rounds,hist,checkins},null,1);
+const toJSON=()=>JSON.stringify({app:'stillwater-apnea',version:4,exported:new Date().toISOString(),pb,target,rounds,hist,checkins},null,1);
 const stamp=()=>{const d=new Date();return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
 const framed=(()=>{try{return window.top!==window.self}catch(e){return true}})();
 async function save(filename,data){
@@ -901,12 +1015,12 @@ function importData(txt){
   const arr=Array.isArray(o)?o:o&&Array.isArray(o.hist)?o.hist:null;
   if(!arr){xmsg('No session log found in this backup.');return}
   const num=(v,lo,hi)=>{v=+v;return isFinite(v)&&v>=lo&&v<=hi?Math.round(v):undefined};
-  const cleanH=h=>{if(!h||typeof h!=='object')return undefined;const o={avg:num(h.avg,20,250),hs:num(h.hs,20,250),hm:num(h.hm,20,250),drop:num(h.drop,-50,90),rmssd:num(h.rmssd,1,400),pre:num(h.pre,20,250)};if(Array.isArray(h.holds))o.holds=h.holds.slice(0,20).map(k=>({r:num(k.r,1,20)||1,dur:num(k.dur,0,1800)||0,start:num(k.start,20,250)||0,min:num(k.min,20,250)||0,drop:num(k.drop,0,90)||0,tMin:num(k.tMin,0,1800)||0,t10:k.t10!=null?num(k.t10,0,1800)??null:null}));Object.keys(o).forEach(k=>o[k]===undefined&&delete o[k]);return Object.keys(o).length?o:undefined};
-  const M=Object.keys(NM),clean=arr.map(x=>({d:+x.d,m:String(x.m),r:+x.r,n:x.n!=null?+x.n:undefined,c:x.c!=null&&isFinite(+x.c)?+x.c:null,pb:x.pb!=null&&isFinite(+x.pb)?+x.pb:undefined,h:cleanH(x.h),tl:(x.tl&&isFinite(+x.tl.s)&&Array.isArray(x.tl.st))?{s:+x.tl.s,st:x.tl.st.slice(0,40).filter(k=>Array.isArray(k)&&['rest','hold','breathe','recover','belly'].includes(k[0])).map(k=>[k[0],+k[1]||0,+k[2]||0,k[3]!=null&&isFinite(+k[3])?+k[3]:null])}:undefined}))
+  const cleanH=h=>{if(!h||typeof h!=='object')return undefined;const o={avg:num(h.avg,20,250),hs:num(h.hs,20,250),hm:num(h.hm,20,250),drop:num(h.drop,-50,90),rmssd:num(h.rmssd,1,400),pre:num(h.pre,20,250),lat:num(h.lat,0,600)};if(Array.isArray(h.holds))o.holds=h.holds.slice(0,20).map(k=>({r:num(k.r,1,20)||1,dur:num(k.dur,0,1800)||0,start:num(k.start,20,250)||0,min:num(k.min,20,250)||0,drop:num(k.drop,0,90)||0,tMin:num(k.tMin,0,1800)||0,t10:k.t10!=null?num(k.t10,0,1800)??null:null}));Object.keys(o).forEach(k=>o[k]===undefined&&delete o[k]);return Object.keys(o).length?o:undefined};
+  const M=Object.keys(NM),clean=arr.map(x=>({d:+x.d,m:String(x.m),r:+x.r,n:x.n!=null?+x.n:undefined,c:x.c!=null&&isFinite(+x.c)?+x.c:null,cs:Array.isArray(x.cs)?x.cs.map(Number).filter(isFinite):undefined,lv:x.lv==='frc'?'frc':undefined,pb:x.pb!=null&&isFinite(+x.pb)?+x.pb:undefined,h:cleanH(x.h),tl:(x.tl&&isFinite(+x.tl.s)&&Array.isArray(x.tl.st))?{s:+x.tl.s,st:x.tl.st.slice(0,40).filter(k=>Array.isArray(k)&&['rest','hold','breathe','recover','belly'].includes(k[0])).map(k=>[k[0],+k[1]||0,+k[2]||0,k[3]!=null&&isFinite(+k[3])?+k[3]:null])}:undefined}))
     .filter(x=>isFinite(x.d)&&x.d>0&&M.includes(x.m)&&isFinite(x.r)&&x.r>=0&&x.r<3600&&(x.n===undefined||isFinite(x.n)));
   const key=x=>x.d+'|'+x.m,have=new Set(hist.map(key));let add=0;
   clean.forEach(x=>{if(!have.has(key(x))){hist.push(x);have.add(key(x));add++}});
-  hist.sort((a,b)=>b.d-a.d);hist=hist.slice(0,1000);store.set('hist',hist);
+  hist.sort((a,b)=>b.d-a.d);hist=hist.slice(0,2000);idb.set('hist',hist);
   let addc=0;if(o&&Array.isArray(o.checkins)){const have=new Set(checkins.map(k=>k.day));o.checkins.forEach(k=>{const day=String(k&&k.day||'');if(!/^\d{4}-\d{2}-\d{2}$/.test(day)||have.has(day))return;const e={day,rhr:num(k.rhr,25,120),bb:num(k.bb,0,100),hrv:num(k.hrv,5,250)};if(e.rhr==null&&e.bb==null&&e.hrv==null)return;checkins.push(e);have.add(day);addc++});checkins.sort((a,b)=>a.day<b.day?-1:1);store.set('checkins',checkins);renderCheckin()}
   const opb=Math.round(+(o&&o.pb));if(isFinite(opb)&&opb>pb&&opb<3600){pb=opb;store.set('pb',pb);setPbInputs()}
   const ot=Math.round(+(o&&o.target));if(isFinite(ot)&&ot>=60&&ot<=1800&&add){target=ot;store.set('target',target);buildGoal()}
@@ -922,7 +1036,7 @@ $('#handle').addEventListener('input',()=>{store.set('handle',$('#handle').value
 $('#sharecard').addEventListener('click',()=>cv.toBlob(async b=>{if(!b)return;try{await navigator.share({files:[new File([b],'stillwater-'+stamp()+'.png',{type:'image/png'})],text:$('#caption').value})}catch(e){if(e&&e.name!=='AbortError')xmsg('Sharing failed — save the image instead.')}},'image/png'));
 $('#savecard').addEventListener('click',()=>cv.toBlob(b=>{if(b)save('stillwater-progress-'+stamp()+'.png',b)},'image/png'));
 $('#copycap').addEventListener('click',()=>copy($('#caption').value,'Caption'));
-$('#dlcsv').addEventListener('click',()=>save('stillwater-log-'+stamp()+'.csv','﻿'+toCSV()));
+$('#dlcsv').addEventListener('click',()=>save('stillwater-log-'+stamp()+'.csv','\ufeff'+toCSV()));
 $('#dljson').addEventListener('click',()=>save('stillwater-backup-'+stamp()+'.json',toJSON()));
 $('#cpcsv').addEventListener('click',()=>copy(toCSV(),'CSV'));
 $('#cpjson').addEventListener('click',()=>copy(toJSON(),'JSON'));
@@ -948,7 +1062,9 @@ function computeHolds(S,st){
   st.forEach((s,i)=>{if(s.t!=='hold')return;const hs=S.filter(x=>x[0]===i);if(hs.length<3)return;
     const pre=S.filter(x=>x[0]===i-1).slice(-3),start=pre.length?pre.reduce((a,x)=>a+x[2],0)/pre.length:hs[0][2];
     let mn=hs[0];hs.forEach(x=>{if(x[2]<mn[2])mn=x});const t10=hs.find(x=>x[2]<=start*.9);
-    holds.push({r:s.i!=null?s.i+1:1,dur:Math.round(s.d===Infinity?hs[hs.length-1][1]:s.d),start:Math.round(start),min:mn[2],drop:Math.max(0,Math.round((start-mn[2])/start*100)),tMin:Math.round(mn[1]),t10:t10?Math.round(t10[1]):null,ts:hs[0][3]})});
+    /* Bradycardia onset latency: first timestamp where HR drops >=3 bpm below start and stays lower */
+    const tLat=hs.find(x=>x[2]<=start-3);
+    holds.push({r:s.i!=null?s.i+1:1,dur:Math.round(s.d===Infinity?hs[hs.length-1][1]:s.d),start:Math.round(start),min:mn[2],drop:Math.max(0,Math.round((start-mn[2])/start*100)),tMin:Math.round(mn[1]),t10:t10?Math.round(t10[1]):null,lat:tLat?Math.round(tLat[1]):null,ts:hs[0][3]})});
   return holds;
 }
 function preHold(S,st){if(!st[0]||st[0].t!=='breathe')return null;const b=S.filter(x=>x[0]===0);if(!b.length)return null;const e=b[b.length-1][1],l=b.filter(x=>x[1]>=e-10);return Math.round(l.reduce((a,x)=>a+x[2],0)/l.length)}
@@ -961,8 +1077,14 @@ function settleState(){
 }
 function summarize(S,st,rr,m,d,pbAt,save){
   const out={avg:Math.round(S.reduce((a,x)=>a+x[2],0)/S.length)},holds=computeHolds(S,st);
-  if(holds.length){out.hs=Math.round(holds.reduce((a,h)=>a+h.start,0)/holds.length);out.hm=Math.min(...holds.map(h=>h.min));
-    out.drop=Math.round(holds.reduce((a,h)=>a+h.drop,0)/holds.length);out.holds=holds.map(({ts,...h})=>h)}
+  if(holds.length){
+    out.hs=Math.round(holds.reduce((a,h)=>a+h.start,0)/holds.length);
+    out.hm=Math.min(...holds.map(h=>h.min));
+    out.drop=Math.round(holds.reduce((a,h)=>a+h.drop,0)/holds.length);
+    const lats=holds.map(h=>h.lat).filter(v=>v!=null);
+    if(lats.length)out.lat=Math.round(lats.reduce((a,v)=>a+v,0)/lats.length);
+    out.holds=holds.map(({ts,...h})=>h);
+  }
   const pr=preHold(S,st);if(pr!=null)out.pre=pr;
   const r=rmssd(rr.filter(x=>st[x[0]]&&st[x[0]].t!=='hold').map(x=>x[1]));if(r!=null)out.rmssd=r;
   if(save)try{const ser=[];let lt=-9;S.forEach(x=>{if(x[3]-lt>=1){ser.push([Math.round(x[3]*10)/10,x[2],st[x[0]].t==='hold'?1:0]);lt=x[3]}});
@@ -1001,7 +1123,7 @@ function drawSess(ser,holds,m,pbAt){
   const W=sessSvg.clientWidth,H=sessSvg.clientHeight;if(!W||!H||!ser||ser.length<2){sessSvg.innerHTML='';return}
   const L=34,R=8,T=10,B=22,pbx=(m==='max'&&holds.length&&holds[0].ts!=null&&pbAt)?holds[0].ts+pbAt+6:0,t1=Math.max(60,ser[ser.length-1][0],pbx),bp=ser.map(x=>x[1]),lo=Math.min(...bp)-4,hi=Math.max(...bp)+4;
   const X=t=>L+t/t1*(W-L-R),Y=b=>T+(1-(b-lo)/(hi-lo))*(H-T-B);let h='';
-  let a=null;ser.forEach((x,i)=>{if(x[2]&&a==null)a=x[0];if((!x[2]||i===ser.length-1)&&a!=null){const e=x[2]?x[0]:x[0];h+='<rect x="'+X(a).toFixed(1)+'" y="'+T+'" width="'+Math.max(2,X(e)-X(a)).toFixed(1)+'" height="'+(H-T-B)+'" fill="rgba(255,122,89,.34)"/>';a=null}});
+  let a=null;ser.forEach((x,i)=>{if(x[2]&&a==null)a=x[0];if((!x[2]||i===ser.length-1)&&a!=null){const e=x[0];h+='<rect x="'+X(a).toFixed(1)+'" y="'+T+'" width="'+Math.max(2,X(e)-X(a)).toFixed(1)+'" height="'+(H-T-B)+'" fill="rgba(255,122,89,.34)"/>';a=null}});
   if(m==='max'&&holds.length&&holds[0].ts!=null&&pbAt){const px=X(holds[0].ts+pbAt);if(px<=W-R)h+='<line x1="'+px.toFixed(1)+'" x2="'+px.toFixed(1)+'" y1="'+T+'" y2="'+(H-B)+'" stroke="#ffd166" stroke-dasharray="5 4" stroke-width="2"/><text x="'+(px-4).toFixed(1)+'" y="'+(T+12)+'" text-anchor="end" fill="#ffd166" font-size="11" font-weight="700">PB '+fmt(pbAt)+'</text>'}
   h+='<polyline fill="none" stroke="#2ec4c4" stroke-width="2.5" stroke-linejoin="round" points="'+ser.map(x=>X(x[0]).toFixed(1)+','+Y(x[1]).toFixed(1)).join(' ')+'"/>';
   holds.forEach(k=>{if(k.ts==null)return;const t=k.ts+k.tMin;h+='<circle cx="'+X(Math.min(t,t1)).toFixed(1)+'" cy="'+Y(k.min).toFixed(1)+'" r="4.5" fill="#ff7a59"/>'});
@@ -1035,7 +1157,7 @@ function renderHvh(){
     I.push(pl-pt>=2?'Your longer holds started at '+pt+' bpm on average vs '+pl+' bpm for the shorter ones. A calmer heart before the final breath is paying off — wait for the “settled” signal.':'Heart rate before the hold isn\'t separating your long and short holds yet ('+pt+' vs '+pl+' bpm).');
     I.push(dt-dl2>=3?'Longer holds came with a stronger dive reflex: −'+dt+'% vs −'+dl2+'%. Total relaxation in the first minute helps the reflex kick in.':'Dive-reflex strength is similar on long and short holds (−'+dt+'% vs −'+dl2+'%).');
     I.push('PB-attempt recipe from your own data: breathe-up until the heart settles, aim for about '+pt+' bpm or lower before the final breath, then stay completely still.')}
-  const tb=hist.find(x=>(x.m==='co2'||x.m==='o2')&&x.h&&Array.isArray(x.h.holds)&&x.h.holds.length>=4);
+  const tb=hist.find(x=>(x.m==='co2'||x.m==='o2'||x.m==='wonka')&&x.h&&Array.isArray(x.h.holds)&&x.h.holds.length>=4);
   if(tb){const H=tb.h.holds,f=H[0].drop,l=H[H.length-1].drop;I.push('Last '+NM[tb.m]+' ('+dstr(tb.d)+'): dive reflex went from −'+f+'% in round 1 to −'+l+'% in round '+H[H.length-1].r+(l>f?' — your body is adapting within the session.':'.'))}
   $('#hvhins').innerHTML=I.map(t=>'<li>'+t+'</li>').join('');drawHvh();
 }
@@ -1142,28 +1264,29 @@ $('#fitfile').addEventListener('change',async ev=>{
     const r=matchSamples(samples),tm=t=>new Date(t).toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});
     const span=dstr(r.a0)+' '+tm(r.a0)+'–'+tm(r.a1)+' ('+samples.length+' heart-rate samples)';
     if(!r.hit.length){out.className='small st-bad';out.textContent='Activity '+span+' doesn\'t overlap any session recorded here. Start the watch activity first, then the session, on the same day and clock.';return}
-    store.set('hist',hist);renderProgress();renderSess();
+    idb.set('hist',hist);renderProgress();renderSess();
     out.className='small st-ok';out.textContent='Activity '+span+' matched to '+r.hit.length+' session'+(r.hit.length>1?'s':'')+': '+r.hit.map(e=>NM[e.m]+' '+tm(e.d)).join(', ')+'. Heart analysis updated.';
   }catch(e){out.className='small st-bad';out.textContent='Couldn\'t read that file. Use Export Original (.zip / .fit) or Export to TCX from Garmin Connect.'}
   ev.target.value='';
 });
 
-/* morning check-in & readiness */
+/* morning check-in & Z-score readiness */
 function dayKey(t){const d=new Date(t);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+function meanStd(arr){const m=arr.reduce((a,b)=>a+b,0)/arr.length;const s=Math.sqrt(arr.reduce((a,b)=>a+(b-m)**2,0)/arr.length);return{m,s:Math.max(s,1)}}
 function readinessFor(day){
   const e=checkins.find(k=>k.day===day);if(!e)return null;
-  const prev=checkins.filter(k=>k.day<day).slice(-14),mean=a=>a.reduce((p,v)=>p+v,0)/a.length;
+  const prev=checkins.filter(k=>k.day<day).slice(-14);
   const r=prev.map(k=>k.rhr).filter(v=>v!=null),h=prev.map(k=>k.hrv).filter(v=>v!=null);
-  const bR=r.length>=3?mean(r):null,bH=h.length>=3?mean(h):null;
-  if(bR==null&&bH==null&&e.bb==null)return null;
+  const bR=r.length>=3?meanStd(r):null,bH=h.length>=3?meanStd(h):null;
+  if(!bR&&!bH&&e.bb==null)return null;
   const why=[];let lvl='go';
   const worse=l=>{if(l==='easy'||(l==='mod'&&lvl==='go'))lvl=l};
-  if(e.rhr!=null&&bR!=null){const d=e.rhr-bR;if(d>=5){worse('easy');why.push('resting HR +'+Math.round(d)+' bpm vs your baseline')}else if(d>=3){worse('mod');why.push('resting HR slightly up (+'+Math.round(d)+')')}}
-  if(e.hrv!=null&&bH!=null){const d=e.hrv/bH;if(d<.85){worse('easy');why.push('HRV '+Math.round((1-d)*100)+'% under baseline')}else if(d<.93){worse('mod');why.push('HRV a bit low')}}
+  if(e.rhr!=null&&bR){const z=(e.rhr-bR.m)/bR.s;if(z>=1.5||e.rhr-bR.m>=5){worse('easy');why.push('resting HR +'+Math.round(e.rhr-bR.m)+' bpm (Z: +'+z.toFixed(1)+')')}else if(z>=0.8||e.rhr-bR.m>=3){worse('mod');why.push('resting HR slightly elevated')}}
+  if(e.hrv!=null&&bH){const z=(e.hrv-bH.m)/bH.s;if(z<=-1.5||e.hrv/bH.m<.85){worse('easy');why.push('HRV suppressed (Z: '+z.toFixed(1)+')')}else if(z<=-0.8||e.hrv/bH.m<.93){worse('mod');why.push('HRV slightly below baseline')}}
   if(e.bb!=null){if(e.bb<35){worse('easy');why.push('Body Battery '+e.bb)}else if(e.bb<50){worse('mod');why.push('Body Battery '+e.bb)}}
   return{level:lvl,why};
 }
-const RT={go:['Good to go','Any session is fine today, including a max test.'],mod:['Moderate','Tables are fine; save the max test for another day.'],easy:['Take it easy','Belly breathing or a light CO₂ table only. Skip O₂ tables and max tests.']};
+const RT={go:['Good to go','Any session is fine today, including a max test.'],mod:['Moderate','Tables are fine; save the max test for another day.'],easy:['Take it easy','Breathwork or a light CO₂ table only. Skip O₂ tables and max tests.']};
 function renderCheckin(){
   const today=dayKey(Date.now()),e=checkins.find(k=>k.day===today),r=readinessFor(today);
   if(e){$('#ci-rhr').value=e.rhr??'';$('#ci-bb').value=e.bb??'';$('#ci-hrv').value=e.hrv??''}
@@ -1171,7 +1294,7 @@ function renderCheckin(){
   if(r){const t=RT[r.level];box.hidden=false;box.className='ready '+r.level;box.innerHTML='<b>Today: '+t[0]+'</b> — '+t[1]+(r.why.length?'<br><span class="mute">'+r.why.join(' · ')+'</span>':'');}
   else box.hidden=true;
   const n=checkins.length;
-  $('#ci-out').textContent=e?(r?'Saved. Today: '+RT[r.level][0]+'.':'Saved. '+(n<3?'Log '+(3-n)+' more morning'+(3-n>1?'s':'')+' to unlock your daily verdict.':'Add resting HR or HRV to get a verdict.')):(n?n+' check-ins logged.':'No check-ins yet.');
+  $('#ci-out').textContent=e?(r?'Saved. Today: '+RT[r.level][0]+'.':'Saved. '+(n<3?'Log '+(3-n)+' more morning'+(3-n>1?'s':'')+' to unlock your Z-score readiness verdict.':'Add resting HR or HRV to get a verdict.')):(n?n+' check-ins logged.':'No check-ins yet.');
 }
 $('#ci-save').addEventListener('click',()=>{
   const g=(id,lo,hi)=>{const v=$(id).value.trim();if(v==='')return undefined;const n=+v;return isFinite(n)&&n>=lo&&n<=hi?Math.round(n):NaN};
@@ -1184,9 +1307,36 @@ $('#ci-save').addEventListener('click',()=>{
 
 for(const c of document.querySelectorAll('.stack td')){const tb=c.closest('table');c.dataset.l=tb.rows[0].cells[c.cellIndex]?.textContent||''}
 buildGoal();
-$('#rounds').value=String(rounds);setPbInputs();ui();renderTable();setFmt(cardFmt);renderProgress();renderCheckin();renderSess();
+$('#rounds').value=String(rounds);
+$('#lungvol').value=lungVol;
+$('#wonkac').value=String(wonkaTarget);
+$('#breathpat').value=breathPat;
+setPbInputs();ui();renderTable();setFmt(cardFmt);renderProgress();renderCheckin();renderSess();
+
+/* Load full history from IndexedDB on startup */
+idb.get('hist',hist).then(fullHist=>{
+  if(Array.isArray(fullHist)&&fullHist.length>hist.length){hist=fullHist;renderProgress()}
+});
 }
 </script>
-<script>if('serviceWorker' in navigator&&location.protocol==='https:')addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))</script>
+<script>
+if('serviceWorker' in navigator&&location.protocol==='https:'){
+  addEventListener('load',()=>{
+    navigator.serviceWorker.register('sw.js').then(reg=>{
+      reg.addEventListener('updatefound',()=>{
+        const nw=reg.installing;
+        if(!nw)return;
+        nw.addEventListener('statechange',()=>{
+          if(nw.state==='installed'&&navigator.serviceWorker.controller){
+            const b=document.getElementById('updbanner');
+            b.hidden=false;
+            document.getElementById('updbtn').onclick=()=>{nw.postMessage('SKIP_WAITING');location.reload()};
+          }
+        });
+      });
+    }).catch(()=>{});
+  });
+}
+</script>
 </body>
 </html>
