@@ -12,11 +12,11 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Stillwater">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="description" content="Dry static apnea trainer: CO2/O2/Wonka tables, max tests, voice coach, contraction analytics and heart-rate analysis.">
+<meta name="description" content="Dry static apnea trainer: CO2/O2/Wonka tables, max tests, voice coach, contraction analytics and Wrapped share cards.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Sora:wght@500;700&family=Manrope:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:dark;--bg:#04222f;--bg2:#06303f;--bg3:#083b4d;--line:#0f4a5e;--ink:#e7f5f6;--mute:#93b7bf;--teal:#2ec4c4;--coral:#ff7a59;--warn:#ffd166}
+:root{color-scheme:dark;--bg:#04222f;--bg2:#06303f;--bg3:#083b4d;--line:#0f4a5e;--ink:#e7f5f6;--mute:#93b7bf;--teal:#2ec4c4;--coral:#ff7a59;--warn:#ffd166;--purp:#a78bfa}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Manrope,system-ui,sans-serif;overflow-x:clip;padding-bottom:76px}
 @media(min-width:760px){body{padding-bottom:24px}}
@@ -144,6 +144,13 @@ details.acc .acc-body{padding:0 16px 16px;border-top:1px solid var(--line);paddi
 .hb span:last-child{text-align:right;font-family:Sora,sans-serif}
 .ins{padding-left:1.2em;margin:0;font-size:14px}.ins li{margin-bottom:8px}
 
+/* Fun Wrapped Cards Grid in Stats */
+.wrapped-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:12px;margin-top:16px}
+.wcard{background:linear-gradient(145deg,rgba(11,74,96,.65),rgba(4,34,47,.9));border:1px solid rgba(46,196,196,.3);border-radius:14px;padding:14px 16px}
+.wcard .wtag{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--teal);margin-bottom:4px}
+.wcard .wval{font-family:Sora,sans-serif;font-size:21px;font-weight:700;color:var(--ink);line-height:1.2}
+.wcard .wsub{font-size:12.5px;color:var(--mute);margin-top:4px;line-height:1.4}
+
 /* Readiness & HR */
 .ready{max-width:440px;margin:10px auto 0;border-radius:11px;padding:9px 12px;font-size:13.5px;border:1px solid var(--line);background:var(--bg2)}
 .ready.go{border-color:var(--teal)}.ready.go b{color:var(--teal)}
@@ -153,8 +160,8 @@ details.acc .acc-body{padding:0 16px 16px;border-top:1px solid var(--line);paddi
 .st-ok{color:var(--teal)}.st-bad{color:var(--warn)}
 
 /* Share & Inputs */
-.seg{display:flex;gap:6px}.seg button{flex:1;min-height:38px;font-size:13.5px}
-.cardprev img{width:100%;max-width:300px;border-radius:14px;display:block;border:1px solid var(--line);margin:0 auto}
+.seg{display:flex;gap:5px;flex-wrap:wrap}.seg button{flex:1 1 80px;min-height:38px;font-size:13px;padding:6px 8px}
+.cardprev img{width:100%;max-width:320px;border-radius:14px;display:block;border:1px solid var(--line);margin:0 auto}
 input[type=text],textarea{background:var(--bg);border:1px solid var(--line);border-radius:10px;min-height:40px;padding:7px 10px;font-size:14px;width:100%;font-family:inherit;color:inherit}
 .updbanner{background:var(--teal);color:#032029;padding:8px 16px;text-align:center;font-weight:700;font-size:13.5px;display:flex;justify-content:center;align-items:center;gap:12px}
 .updbanner[hidden]{display:none}
@@ -337,7 +344,7 @@ input[type=text],textarea{background:var(--bg);border:1px solid var(--line);bord
           </div>
         </details>
 
-        <!-- Live / Last Session HR Trace (auto-shows when HR data exists) -->
+        <!-- Live / Last Session HR Trace -->
         <div class="card" id="sess" hidden>
           <h3 style="font-size:16px;margin-bottom:8px" id="sesst">Session Heart Rate</h3>
           <div class="kpis" id="sessm"></div>
@@ -354,6 +361,9 @@ input[type=text],textarea{background:var(--bg);border:1px solid var(--line);bord
       <h2 id="ptitle">Progress</h2>
       <div class="track" id="track"></div>
       <div class="kpis" id="kpis" style="margin-top:16px"></div>
+
+      <!-- Shocking & Fun Wrapped Insights -->
+      <div class="wrapped-grid" id="wrapped-cards"></div>
     </div>
 
     <div class="grid2" style="margin-top:16px">
@@ -391,7 +401,15 @@ input[type=text],textarea{background:var(--bg);border:1px solid var(--line);bord
       <div class="card">
         <h3 style="font-size:17px;margin-bottom:10px">Share Progress Card</h3>
         <div class="row" style="margin-bottom:12px">
-          <div style="flex:1 1 100%"><label>Template</label><div class="seg"><button data-tpl="progress" aria-pressed="true">Progress</button><button data-tpl="session" aria-pressed="false">Last session</button><button data-tpl="minimal" aria-pressed="false">Minimal</button></div></div>
+          <div style="flex:1 1 100%">
+            <label>Template</label>
+            <div class="seg">
+              <button data-tpl="wrapped" aria-pressed="true">Wrapped ✨</button>
+              <button data-tpl="progress" aria-pressed="false">Progress</button>
+              <button data-tpl="session" aria-pressed="false">Last session</button>
+              <button data-tpl="minimal" aria-pressed="false">Minimal</button>
+            </div>
+          </div>
           <div style="flex:1 1 160px"><label>Size</label><div class="seg"><button id="f-feed" aria-pressed="true">Feed 4:5</button><button id="f-story" aria-pressed="false">Story 9:16</button></div></div>
           <div style="flex:1 1 150px"><label for="handle">Handle</label><input id="handle" type="text" maxlength="30" placeholder="@yourhandle"></div>
         </div>
@@ -401,8 +419,8 @@ input[type=text],textarea{background:var(--bg);border:1px solid var(--line);bord
       </div>
 
       <div class="card">
-        <h3 style="font-size:17px;margin-bottom:8px">Caption &amp; Backup</h3>
-        <textarea id="caption" rows="5" readonly></textarea>
+        <h3 style="font-size:17px;margin-bottom:8px">Viral Caption &amp; Backup</h3>
+        <textarea id="caption" rows="6" readonly></textarea>
         <div class="ctrl"><button id="copycap">Copy Caption</button></div>
 
         <h3 style="font-size:16px;margin:18px 0 6px">Export Data</h3>
@@ -427,6 +445,7 @@ input[type=text],textarea{background:var(--bg);border:1px solid var(--line);bord
 {
 const $=s=>document.querySelector(s);
 const fmt=s=>{s=Math.max(0,Math.round(s));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
+const fmtLong=s=>{s=Math.max(0,Math.round(s));const h=Math.floor(s/3600),m=Math.floor((s%3600)/60),sec=s%60;return h>0?h+'h '+m+'m':m+'m '+sec+'s'};
 const store={get(k,d){try{const v=localStorage.getItem('apnea_'+k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem('apnea_'+k,JSON.stringify(v))}catch(e){}}};
 
 /* Beginner-Friendly Pop-up Knowledge Base */
@@ -846,10 +865,27 @@ $('#clr').addEventListener('click',()=>{
 document.addEventListener('keydown',e=>{if(e.code==='Space'&&e.target===document.body){e.preventDefault();if(run&&cur().t==='hold')contraction();else togglePause()}});
 document.addEventListener('visibilitychange',()=>{if(run&&document.visibilityState==='visible')lock()});
 
-/* Analysis */
+/* Fun & Shocking Analytics Engine */
 const DAY=864e5,NM={co2:'CO₂',o2:'O₂',wonka:'Wonka',max:'Max test',belly:'Breathwork'},COL={co2:'#2ec4c4',o2:'#ffd166',wonka:'#a78bfa',max:'#ff7a59',belly:'#8fb3bb'};
 function dstr(t){return new Date(t).toLocaleDateString('en-GB',{day:'numeric',month:'short'})}
 const sg=v=>(v>=0?'+':'−')+fmt(Math.abs(v));
+
+function animalTier(sec){
+  if(sec<90)return{emoji:'🦦',name:'Sea Otter',desc:'Playful diver · building CO₂ calm'};
+  if(sec<150)return{emoji:'🦭',name:'Sea Lion',desc:'Agile hunter · strong breath control'};
+  if(sec<240)return{emoji:'🐬',name:'Bottlenose Dolphin',desc:'Deep cruiser · serious apnea fitness'};
+  if(sec<360)return{emoji:'🐧',name:'Emperor Penguin',desc:'Elite breath-holder · icy composure'};
+  return{emoji:'🐋',name:'Sperm Whale',desc:'Abyssal legend · top 1% static apnea'};
+}
+
+function songCompare(sec){
+  if(sec<75)return(sec/60).toFixed(1)+'× a standard TikTok';
+  if(sec<135)return(sec/120).toFixed(1)+'× "We Will Rock You"';
+  if(sec<210)return(sec/180).toFixed(1)+'× a full pop song';
+  if(sec<320)return(sec/240).toFixed(1)+'× "Billie Jean"';
+  return(sec/354).toFixed(1)+'× "Bohemian Rhapsody"';
+}
+
 function stats(){
   const nw=Date.now(),mx=hist.filter(x=>x.m==='max'&&x.lv!=='frc').sort((a,b)=>a.d-b.d);
   const s={mx,n7:hist.filter(x=>nw-x.d<7*DAY).length,n30:hist.filter(x=>nw-x.d<30*DAY).length,n28:hist.filter(x=>nw-x.d<28*DAY).length};
@@ -862,23 +898,58 @@ function stats(){
   if(pb<target&&s.slope>0.5){const base=Math.max(pb,s.fitNow||0);s.eta=nw+(target-base)/s.slope*7*DAY}
   const co=hist.filter(x=>(x.m==='co2'||x.m==='wonka')&&x.c!=null).sort((a,b)=>a.d-b.d);s.cDelta=null;
   if(co.length>=4){const k=Math.min(3,Math.floor(co.length/2)),av=a=>a.reduce((p,x)=>p+x.c,0)/a.length;s.cFirst=av(co.slice(0,k));s.cLast=av(co.slice(-k));s.cDelta=s.cLast-s.cFirst}
+
+  /* Total cumulative seconds without breathing */
+  let totHoldSec=0,totContractions=0;
+  hist.forEach(x=>{
+    if(x.m==='max')totHoldSec+=x.r||0;
+    else if(Array.isArray(x.hd))totHoldSec+=x.hd.reduce((a,b)=>a+b,0);
+    else if(x.m==='co2'&&x.r){const ep=(x.lv==='frc'?0.5:1)*(x.pb||pb);totHoldSec+=Math.round(ep*0.5)*x.r}
+    else if(x.m==='o2'&&x.r){const ep=(x.lv==='frc'?0.5:1)*(x.pb||pb);totHoldSec+=Math.round(ep*0.62)*x.r}
+    if(Array.isArray(x.cs))totContractions+=x.cs.length;
+    else if(x.c!=null)totContractions+=1;
+  });
+  s.totHoldSec=totHoldSec;
+  s.totContractions=totContractions;
+  s.virtualDepth=Math.round((pb*0.85)/2); // conservative 0.85m/s round-trip freedive depth
+
+  /* Easy vs Struggle & Extra Grit % */
   const mxc=mx.filter(x=>x.c!=null&&x.r>x.c);
   if(mxc.length){
     const last=mxc[mxc.length-1];
     s.easyPct=Math.round((last.c/last.r)*100);
     s.struggleSec=last.r-last.c;
+    s.gritPct=Math.round(((last.r-last.c)/last.c)*100);
     if(last.cs&&last.cs.length>=3){
       const span=last.r-last.cs[0];
       s.cRate=span>0?((last.cs.length-1)/(span/60)).toFixed(1):null;
     }
   }
+
+  /* Heartbeats Saved via Dive Reflex */
+  const hd=hist.filter(x=>x.h&&x.h.hs&&x.h.hm);
+  if(hd.length){
+    const bestHr=hd.reduce((best,x)=>(x.h.drop||0)>(best.h.drop||0)?x:best,hd[0]);
+    const dur=bestHr.m==='max'?bestHr.r:(bestHr.pb||pb)*0.5;
+    s.beatsSaved=Math.max(1,Math.round(((bestHr.h.hs-bestHr.h.hm)*0.65)*(dur/60)));
+    s.lowestBpm=bestHr.h.hm;
+  }
+
+  /* Peak Biological Window (Morning / Afternoon / Night) */
+  if(hist.length>=3){
+    const buckets={Morning:0,Afternoon:0,Night:0};
+    hist.forEach(x=>{const hr=new Date(x.d).getHours();if(hr>=5&&hr<12)buckets.Morning++;else if(hr>=12&&hr<18)buckets.Afternoon++;else buckets.Night++});
+    s.peakWindow=Object.entries(buckets).sort((a,b)=>b[1]-a[1])[0][0];
+  }
+
   const tb=m=>{const a=hist.filter(x=>x.m===m&&x.n).slice(0,5);return a.length?a.reduce((p,x)=>p+x.r/x.n,0)/a.length:null};
   s.co2c=tb('co2');s.o2c=tb('o2');
   s.mix={};hist.filter(x=>nw-x.d<30*DAY).forEach(x=>s.mix[x.m]=(s.mix[x.m]||0)+1);
   return s;
 }
+
 function renderAnalysis(){
-  const s=stats(),nw=Date.now(),g=fmt(target);
+  const s=stats(),nw=Date.now(),g=fmt(target),tier=animalTier(pb);
   const K=[
     ['Personal best',fmt(pb),Math.round(Math.min(1,pb/target)*100)+'% of '+g],
     ['Total gain',s.gain!=null?sg(s.gain):'—',s.first?'from '+fmt(s.first.r):'run a max test'],
@@ -886,6 +957,22 @@ function renderAnalysis(){
     ['Easy / Struggle',s.easyPct!=null?s.easyPct+'% / '+(100-s.easyPct)+'%':'—',s.struggleSec!=null?'struggle: '+fmt(s.struggleSec):'tap dial on hold'],
     ['Sessions (7d / 30d)',s.n7+' / '+s.n30,(s.n28/4).toFixed(1)+' / week']];
   $('#kpis').innerHTML=K.map(k=>'<div class="kpi"><div class="l">'+k[0]+'</div><div class="v">'+k[1]+'</div><div class="l">'+k[2]+'</div></div>').join('');
+
+  /* Render Fun & Shocking Wrapped Insights */
+  const W=[
+    {tag:'Marine Animal Tier',val:tier.emoji+' '+tier.name,sub:tier.desc},
+    {tag:'Pop-Culture Scale',val:songCompare(pb),sub:'Held on a single breath (PB '+fmt(pb)+')'},
+    {tag:'Time Without Oxygen',val:fmtLong(s.totHoldSec),sub:'Total breath-hold time across '+hist.length+' sessions'},
+    {tag:'Virtual Freedive Depth',val:'~'+s.virtualDepth+' meters',sub:'Equivalent vertical dive time in open ocean'},
+    s.gritPct!=null
+      ?{tag:'Mental Grit Bonus',val:'+'+s.gritPct+'% Extra Time',sub:'Survived '+fmt(s.struggleSec)+' after brain screamed to breathe'}
+      :{tag:'Diaphragm Contractions',val:s.totContractions+' spasms',sub:'Tap the ring during holds to measure grit %'},
+    s.beatsSaved!=null
+      ?{tag:'Heartbeats Saved',val:'~'+s.beatsSaved+' beats',sub:'Dive reflex slowed pulse down to '+s.lowestBpm+' bpm'}
+      :{tag:'Peak Bio-Window',val:s.peakWindow||'Anytime',sub:'Your most frequent apnea training time'}
+  ];
+  $('#wrapped-cards').innerHTML=W.map(w=>`<div class="wcard"><div class="wtag">${w.tag}</div><div class="wval">${w.val}</div><div class="wsub">${w.sub}</div></div>`).join('');
+
   const I=[];
   if(!s.mx.length)I.push('Run a Max test to establish your baseline PB.');
   if(s.easyPct!=null)I.push('Latest Max test: '+s.easyPct+'% Easy Phase (before 1st contraction) and '+(100-s.easyPct)+'% Struggle Phase ('+fmt(s.struggleSec)+').'+(s.cRate?' Contraction rate: '+s.cRate+'/min.':''));
@@ -918,28 +1005,59 @@ function drawChart(){
 }
 const roChart=new ResizeObserver(drawChart);roChart.observe(chart);
 
-/* Instagram Card */
+/* Instagram Card Generator (with Wrapped Template!) */
 let cardFmt=store.get('cardfmt','feed');const cv=document.createElement('canvas');
-let cardTpl=store.get('cardtpl','progress');
+let cardTpl=store.get('cardtpl','wrapped');
+if(!['wrapped','progress','session','minimal'].includes(cardTpl))cardTpl='wrapped';
 function avgDrop(){const a=hist.filter(x=>x.h&&x.h.drop!=null).slice(0,5);return a.length?Math.round(a.reduce((p,x)=>p+x.h.drop,0)/a.length):null}
+
 function drawCard(){
   const s=stats(),story=cardFmt==='story',W=1080,H=story?1920:1350,x=cv.getContext('2d');cv.width=W;cv.height=H;
-  const F='Sora, Manrope, sans-serif',M=84,INK='#e7f5f6',MU='#93b7bf',TE='#2ec4c4',CO='#ff7a59',YE='#ffd166';
+  const F='Sora, Manrope, sans-serif',M=84,INK='#e7f5f6',MU='#93b7bf',TE='#2ec4c4',CO='#ff7a59',YE='#ffd166',PU='#a78bfa';
   const T=(t,px,py,f,c,al)=>{x.font=f;x.fillStyle=c;x.textAlign=al||'left';x.fillText(t,px,py)};
   const box=(bx,by,bw,bh,r,fill,stroke)=>{x.beginPath();if(x.roundRect)x.roundRect(bx,by,bw,bh,r);else x.rect(bx,by,bw,bh);if(fill){x.fillStyle=fill;x.fill()}if(stroke){x.strokeStyle=stroke;x.lineWidth=2;x.stroke()}};
   let g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,'#0b4a60');g.addColorStop(.45,'#05293a');g.addColorStop(1,'#020e14');x.fillStyle=g;x.fillRect(0,0,W,H);
-  const top=story?230:104,bottom=story?H-230:H-64;
+  g=x.createRadialGradient(W*.85,-40,20,W*.85,-40,H*.65);g.addColorStop(0,'rgba(46,196,196,.25)');g.addColorStop(1,'rgba(46,196,196,0)');x.fillStyle=g;x.fillRect(0,0,W,H);
+
+  const top=story?210:96,bottom=story?H-210:H-60;
   T('Stillwater',M,top,'700 34px '+F,TE);
   T(new Date().toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'}),W-M,top,'500 30px '+F,MU,'right');
   const p=Math.min(1,pb/target),pct=pb>=target?'Goal reached':Math.round(p*100)+'% there',drop=avgDrop();
-  const grid=(items,y,ch,cols)=>{const gap=24,cw=(W-2*M-gap*(cols-1))/cols,vs=cols===3?(story?62:54):(story?76:64);
-    items.forEach((it,i)=>{const cx=M+(i%cols)*(cw+gap),cy=y+Math.floor(i/cols)*(ch+gap);box(cx,cy,cw,ch,28,'rgba(255,255,255,.045)','rgba(46,196,196,.22)');
-      T(it[0],cx+30,cy+ch-28-(cols===3?42:46),'700 '+vs+'px '+F,it[2]||INK);T(it[1],cx+30,cy+ch-28,'500 '+(cols===3?24:28)+'px '+F,MU)});
+
+  const grid=(items,y,ch,cols)=>{const gap=24,cw=(W-2*M-gap*(cols-1))/cols,vs=cols===3?(story?62:54):(story?70:58);
+    items.forEach((it,i)=>{const cx=M+(i%cols)*(cw+gap),cy=y+Math.floor(i/cols)*(ch+gap);box(cx,cy,cw,ch,28,'rgba(255,255,255,.045)','rgba(46,196,196,.24)');
+      T(it[0],cx+30,cy+ch-28-(cols===3?42:46),'700 '+vs+'px '+F,it[2]||INK);T(it[1],cx+30,cy+ch-28,'500 '+(cols===3?24:26)+'px '+F,MU)});
     return y+Math.ceil(items.length/cols)*(ch+gap)-gap};
+
   const progressBar=(y)=>{T('Road to '+fmt(target),M,y,'700 34px '+F,INK);T(pct,W-M,y,'700 34px '+F,YE,'right');y+=28;
     const bw=W-2*M;box(M,y,bw,26,13,'#0f4a5e');const gg=x.createLinearGradient(M,0,M+bw,0);gg.addColorStop(0,TE);gg.addColorStop(1,CO);box(M,y,Math.max(26,bw*p),26,13,gg);
     return y+50};
-  if(cardTpl==='minimal'){
+
+  if(cardTpl==='wrapped'){
+    const tier=animalTier(pb);
+    let y=top+(story?110:76);
+    T('APNEA WRAPPED · '+(new Date().getFullYear()),M,y,'700 28px '+F,YE);
+    y+=story?75:58;
+    T(tier.emoji+' '+tier.name,M,y,'700 '+(story?76:64)+'px '+F,INK);
+    y+=story?52:42;
+    T(tier.desc,M,y,'500 30px '+F,MU);
+
+    y+=story?75:55;
+    box(M,y,W-2*M,story?270:215,32,'rgba(255,122,89,.12)','rgba(255,122,89,.4)');
+    T('SINGLE BREATH-HOLD RECORD',M+36,y+52,'700 24px '+F,CO);
+    T(fmt(pb),M+36,y+(story?175:145),'700 '+(story?130:104)+'px '+F,INK);
+    T('= '+songCompare(pb),M+36,y+(story?230:190),'600 28px '+F,YE);
+
+    y+=(story?270:215)+(story?44:32);
+    const funItems=[
+      [fmtLong(s.totHoldSec),'total time without oxygen',TE],
+      ['~'+s.virtualDepth+'m','virtual ocean dive depth',INK],
+      s.gritPct!=null?['+'+s.gritPct+'%','extra grit past 1st spasm',CO]:[s.totContractions+'×','diaphragm contractions',CO],
+      s.beatsSaved!=null?['~'+s.beatsSaved,'heartbeats saved (reflex)',PU]:[String(hist.length),'apnea sessions logged',PU]
+    ];
+    y=grid(funItems,y,story?220:165,2)+(story?50:32);
+    progressBar(y);
+  }else if(cardTpl==='minimal'){
     const R=story?360:300,cy=story?H*.45:H*.47;
     x.lineCap='round';x.lineWidth=44;x.strokeStyle='rgba(15,74,94,.9)';x.beginPath();x.arc(W/2,cy,R,0,7);x.stroke();
     const ag=x.createLinearGradient(W/2-R,cy-R,W/2+R,cy+R);ag.addColorStop(0,TE);ag.addColorStop(1,CO);x.strokeStyle=ag;x.beginPath();x.arc(W/2,cy,R,-Math.PI/2,-Math.PI/2+Math.max(.02,p)*2*Math.PI);x.stroke();x.lineCap='butt';
@@ -968,11 +1086,16 @@ function drawCard(){
   T('Dry training · never in water alone',hd?W-M:W/2,bottom,'500 '+(hd?22:24)+'px '+F,MU,hd?'right':'center');
   try{$('#cardimg').src=cv.toDataURL('image/png')}catch(e){}
 }
+
 function caption(s){
-  const g=fmt(target);
-  let t='Static apnea (dry) — training log\n\nPB: '+fmt(pb)+(pb>=target?' — '+g+' goal unlocked!':' — '+Math.round(pb/target*100)+'% to '+g+' goal');
-  if(s.gain>0)t+='\n+'+fmt(s.gain)+' since first test';
-  return t+'\n\nAlways train on land. #apnea #freediving #staticapnea';
+  const tier=animalTier(pb);
+  let t='🫁 Static Apnea Wrapped — '+tier.emoji+' '+tier.name+' Tier\n\n';
+  t+='⏱️ Breath-hold PB: '+fmt(pb)+' (= '+songCompare(pb)+')\n';
+  t+='🌊 Virtual dive equivalent: ~'+s.virtualDepth+'m depth\n';
+  t+='⏳ Total time spent without oxygen: '+fmtLong(s.totHoldSec)+'\n';
+  if(s.gritPct!=null)t+='🧠 Mental grit: +'+s.gritPct+'% extra hold time after first diaphragm contraction\n';
+  if(s.beatsSaved!=null)t+='💓 Dive reflex saved ~'+s.beatsSaved+' heartbeats (down to '+s.lowestBpm+' bpm)\n';
+  return t+'\nDry land training only — never hold your breath in water alone.\n#apnea #freediving #breathhold #staticapnea #breathwork';
 }
 
 /* Export / Import */
@@ -985,7 +1108,7 @@ function toCSV(){
     rows.push([d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate()),pad(d.getHours())+':'+pad(d.getMinutes()),NM[x.m],x.lv||'full',timed?fmt(x.r):x.r+'/'+x.n,timed?x.r:'',x.c??'',x.cs?x.cs.length:'',x.pb||'',(x.h&&x.h.drop)??''])});
   return rows.map(r=>r.join(',')).join('\n');
 }
-const toJSON=()=>JSON.stringify({app:'stillwater-apnea',version:4,exported:new Date().toISOString(),pb,target,rounds,hist,checkins},null,1);
+const toJSON=()=>JSON.stringify({app:'stillwater-apnea',version:5,exported:new Date().toISOString(),pb,target,rounds,hist,checkins},null,1);
 const stamp=()=>{const d=new Date();return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
 const framed=(()=>{try{return window.top!==window.self}catch(e){return true}})();
 async function save(filename,data){
@@ -1007,6 +1130,7 @@ function importData(txt){
   renderTable();renderProgress();xmsg(add+' sessions imported.');
 }
 document.querySelectorAll('[data-tpl]').forEach(b=>b.addEventListener('click',()=>{cardTpl=b.dataset.tpl;store.set('cardtpl',cardTpl);document.querySelectorAll('[data-tpl]').forEach(c=>c.setAttribute('aria-pressed',c===b));drawCard()}));
+document.querySelectorAll('[data-tpl]').forEach(c=>c.setAttribute('aria-pressed',c.dataset.tpl===cardTpl));
 function setFmt(f){cardFmt=f;store.set('cardfmt',f);$('#f-feed').setAttribute('aria-pressed',f==='feed');$('#f-story').setAttribute('aria-pressed',f==='story');drawCard()}
 $('#f-feed').addEventListener('click',()=>setFmt('feed'));
 $('#f-story').addEventListener('click',()=>setFmt('story'));
