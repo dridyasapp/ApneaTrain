@@ -12,423 +12,416 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Stillwater">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="description" content="Dry static apnea trainer: CO2/O2/Wonka tables, max tests, voice coach, contraction phase analytics and heart-rate analysis.">
+<meta name="description" content="Dry static apnea trainer: CO2/O2/Wonka tables, max tests, voice coach, contraction analytics and heart-rate analysis.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Sora:wght@500;700&family=Manrope:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:dark;--bg:#04222f;--bg2:#06303f;--line:#0f4a5e;--ink:#e7f5f6;--mute:#93b7bf;--teal:#2ec4c4;--coral:#ff7a59;--warn:#ffd166}
+:root{color-scheme:dark;--bg:#04222f;--bg2:#06303f;--bg3:#083b4d;--line:#0f4a5e;--ink:#e7f5f6;--mute:#93b7bf;--teal:#2ec4c4;--coral:#ff7a59;--warn:#ffd166}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Manrope,system-ui,sans-serif;overflow-x:clip}
-.band{padding:clamp(24px,4vw,56px) max(5vw,16px)}
-.wrap{max-width:1240px;margin:0 auto}
-h1,h2,.num{font-family:Sora,Manrope,sans-serif}
-h1{font-size:clamp(28px,4.4vw,44px);line-height:1.05;margin:0 0 8px;text-wrap:balance}
-h2{font-size:clamp(24px,3vw,32px);line-height:1.1;margin:0 0 14px;text-wrap:balance}
-p{margin:0 0 10px;max-width:68ch}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Manrope,system-ui,sans-serif;overflow-x:clip;padding-bottom:76px}
+@media(min-width:760px){body{padding-bottom:24px}}
+.wrap{max-width:1100px;margin:0 auto;padding:0 max(4vw,16px)}
+h1,h2,h3,.num{font-family:Sora,Manrope,sans-serif;margin:0}
+h1{font-size:clamp(22px,3.2vw,30px);line-height:1.15}
+h2{font-size:clamp(19px,2.5vw,24px);margin-bottom:12px}
 .mute{color:var(--mute)}
-.small{font-size:14px}
-.brand{font-family:Sora,sans-serif;font-weight:700;color:var(--teal);font-size:15px;margin-bottom:10px;display:flex;align-items:center;gap:8px}
-.brand i{width:10px;height:10px;border-radius:50%;background:var(--teal);box-shadow:0 0 0 4px rgba(46,196,196,.2)}
-header.band{padding-bottom:12px}
-.app{display:grid;gap:clamp(20px,3vw,40px);grid-template-columns:minmax(0,1fr)}
+.small{font-size:13px}
+
+/* Top compact bar & navigation */
+.topbar{background:rgba(4,34,47,.92);backdrop-filter:blur(10px);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:30;padding:10px 0}
+.topbar-in{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.brand{font-family:Sora,sans-serif;font-weight:700;color:var(--teal);font-size:15px;display:flex;align-items:center;gap:8px}
+.brand i{width:9px;height:9px;border-radius:50%;background:var(--teal);box-shadow:0 0 0 4px rgba(46,196,196,.2)}
+.nav{display:flex;gap:6px}
+.nav button{min-height:38px;padding:6px 14px;border-radius:10px;font-size:14px;background:transparent;border:1px solid transparent;color:var(--mute)}
+.nav button[aria-selected=true]{background:var(--bg2);color:var(--ink);border-color:var(--line)}
+.safe-pill{font-size:12px;font-weight:700;color:var(--warn);background:rgba(255,209,102,.12);border:1px solid rgba(255,209,102,.3);padding:4px 10px;border-radius:99px;cursor:pointer;min-height:32px}
+
+@media(max-width:759px){
+  .nav{position:fixed;bottom:0;left:0;right:0;background:rgba(4,34,47,.96);backdrop-filter:blur(12px);border-top:1px solid var(--line);padding:8px 12px;z-index:40;justify-content:space-around}
+  .nav button{flex:1;min-height:44px;font-size:13px;padding:6px 4px}
+}
+
+/* View panels */
+.view{display:none;padding-top:20px}
+.view.on{display:block}
+
+/* Grid & Cards */
+.app{display:grid;gap:20px;grid-template-columns:minmax(0,1fr)}
 @media(min-width:860px){.app{grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);align-items:start}}
-.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:18px}
-.tabs button{flex:1 1 105px}
+.grid2{display:grid;gap:16px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:820px){.grid2{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+.card{background:var(--bg2);border:1px solid var(--line);border-radius:16px;padding:16px}
+.card+.card{margin-top:14px}
+
+/* Buttons & Inputs */
 button,select,input{font:inherit;color:inherit}
-button{min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--bg2);padding:8px 14px;cursor:pointer;font-weight:700}
-button:hover{border-color:var(--teal)}
-button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--warn);outline-offset:2px}
+button{min-height:42px;border-radius:11px;border:1px solid var(--line);background:var(--bg2);padding:7px 14px;cursor:pointer;font-weight:700;transition:border-color .15s,background .15s}
+button:hover:not(:disabled){border-color:var(--teal)}
 button[aria-pressed=true]{background:var(--teal);color:#032029;border-color:var(--teal)}
 button:disabled{opacity:.4;cursor:not-allowed}
-.go{background:var(--coral);color:#2a0d05;border-color:var(--coral);font-size:18px;flex:2 1 160px}
-.dial{position:relative;width:min(86vw,420px);aspect-ratio:1;margin:0 auto;user-select:none;-webkit-user-select:none;touch-action:manipulation}
+.go{background:var(--coral);color:#2a0d05;border-color:var(--coral);font-size:17px;flex:2 1 150px}
+.tabs{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:14px}
+.tabs button{flex:1 1 88px;padding:6px 8px;font-size:13.5px;min-height:40px}
+
+/* Info Pop-up Button (?) */
+.info-btn{display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;min-height:20px;padding:0;border-radius:50%;font-size:12px;font-weight:700;background:rgba(46,196,196,.15);border:1px solid rgba(46,196,196,.45);color:var(--teal);vertical-align:middle;margin-left:4px;cursor:pointer}
+.info-btn:hover{background:var(--teal);color:#032029}
+
+/* Modal / Pop-up */
+dialog{background:var(--bg2);color:var(--ink);border:1px solid var(--teal);border-radius:18px;padding:0;max-width:460px;width:calc(100% - 32px);box-shadow:0 20px 50px rgba(0,0,0,.65)}
+dialog::backdrop{background:rgba(2,14,20,.78);backdrop-filter:blur(3px)}
+.dlg-head{display:flex;justify-content:space-between;align-items:center;padding:16px 18px 12px;border-bottom:1px solid var(--line)}
+.dlg-head h3{font-size:17px;color:var(--teal)}
+.dlg-close{min-height:34px;width:34px;padding:0;border-radius:50%;font-size:18px;line-height:1}
+.dlg-body{padding:16px 18px 20px;font-size:14.5px;line-height:1.55}
+.dlg-body p{margin:0 0 10px}
+.dlg-body p:last-child{margin-bottom:0}
+.dlg-body ul,.dlg-body ol{margin:6px 0 10px;padding-left:1.3em}
+.dlg-body li{margin-bottom:6px}
+
+/* Dial Timer */
+.dial{position:relative;width:min(80vw,360px);aspect-ratio:1;margin:0 auto;user-select:none;-webkit-user-select:none;touch-action:manipulation}
 .dial.active-hold{cursor:pointer}
 .dial svg{position:absolute;inset:0;width:100%;height:100%}
 .orb{position:absolute;left:50%;top:50%;width:58%;aspect-ratio:1;border-radius:50%;transform:translate(-50%,-50%) scale(.72);background:radial-gradient(circle at 40% 35%,rgba(46,196,196,.35),rgba(46,196,196,.06) 70%);transition:background .6s}
 .orb.hold{background:radial-gradient(circle at 40% 35%,rgba(255,122,89,.32),rgba(255,122,89,.05) 70%)}
-.read{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:20%}
-.phase{font-weight:700;font-size:15px;color:var(--teal)}
+.read{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:18%}
+.phase{font-weight:700;font-size:14px;color:var(--teal)}
 .phase.hold{color:var(--coral)}
-.time{font-family:Sora,sans-serif;font-weight:700;font-size:clamp(46px,13vw,76px);line-height:1;font-variant-numeric:tabular-nums;white-space:nowrap}
-.sub{font-size:14px;color:var(--mute);margin-top:6px;min-height:2.6em}
-.hrlive{font-family:Sora,sans-serif;font-weight:700;font-size:14px;color:var(--coral);margin-top:2px;min-height:1.3em;white-space:nowrap}
-.dial-hint{font-size:12px;color:var(--warn);margin-top:4px;opacity:.9}
-.ctrl{display:flex;gap:8px;flex-wrap:wrap;margin-top:18px}
-.ctrl button{flex:1 1 120px}
-.card{background:var(--bg2);border:1px solid var(--line);border-radius:16px;padding:18px}
-.row{display:flex;gap:12px;flex-wrap:wrap;align-items:end}
-label{font-size:14px;color:var(--mute);display:block;margin-bottom:4px}
-input[type=number],select{background:var(--bg);border:1px solid var(--line);border-radius:10px;min-height:44px;padding:6px 10px;font-size:16px;width:88px}
-select#goal,select#lungvol,select#breathpat{width:auto;min-width:110px}
-.chk{display:flex;gap:8px;align-items:center;min-height:44px;color:var(--ink);font-size:15px;margin:0}
-.chk input{width:20px;height:20px;accent-color:var(--teal)}
-table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
-th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+.time{font-family:Sora,sans-serif;font-weight:700;font-size:clamp(42px,11vw,68px);line-height:1.05;font-variant-numeric:tabular-nums;white-space:nowrap}
+.sub{font-size:13px;color:var(--mute);margin-top:4px;min-height:2.4em}
+.hrlive{font-family:Sora,sans-serif;font-weight:700;font-size:13px;color:var(--coral);margin-top:2px;min-height:1.2em}
+.dial-hint{font-size:11.5px;color:var(--warn);margin-top:3px}
+.ctrl{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.ctrl button{flex:1 1 110px}
+
+.tip{margin:12px auto 0;max-width:440px;background:var(--bg2);border:1px solid var(--line);border-left:4px solid var(--teal);border-radius:12px;padding:10px 14px;font-size:14px}
+.tip.hold{border-left-color:var(--coral)}
+.tip b{display:block;font-size:12px;color:var(--mute);margin-bottom:2px}
+.msg{min-height:1.4em;font-weight:700;color:var(--warn);text-align:center;margin-top:8px;font-size:14px}
+
+/* Forms & Tables */
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:end}
+label{font-size:13px;color:var(--mute);display:block;margin-bottom:4px}
+input[type=number],select{background:var(--bg);border:1px solid var(--line);border-radius:10px;min-height:40px;padding:5px 9px;font-size:15px;width:76px}
+select#goal,select#lungvol,select#breathpat,select#wonkac{width:auto;min-width:105px}
+.chk{display:flex;gap:6px;align-items:center;min-height:38px;color:var(--ink);font-size:14px;margin:0;cursor:pointer}
+.chk input{width:18px;height:18px;accent-color:var(--teal)}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:14px}
+th,td{padding:7px 8px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
 th:first-child,td:first-child{text-align:left}
-th{font-size:13px;color:var(--mute);font-weight:600}
+th{font-size:12px;color:var(--mute);font-weight:600}
 tr.on td{background:rgba(46,196,196,.12)}
 tr.done td{color:var(--mute)}
 td.h{color:var(--coral);font-weight:700}
-.msg{min-height:1.6em;font-weight:700;color:var(--warn);text-align:center;margin-top:10px}
-.track{position:relative;height:64px;margin:28px 6px 8px}
-.track .bar{position:absolute;left:0;right:0;top:28px;height:8px;border-radius:4px;background:var(--line)}
-.track .fill{position:absolute;left:0;top:28px;height:8px;border-radius:4px;background:linear-gradient(90deg,var(--teal),var(--coral))}
-.ms{position:absolute;top:22px;transform:translateX(-50%);text-align:center;font-size:13px;color:var(--mute);white-space:nowrap}
-.ms i{display:block;width:20px;height:20px;border-radius:50%;margin:0 auto 6px;border:3px solid var(--line);background:var(--bg)}
-.ms.ok i{border-color:var(--teal);background:var(--teal)}
-.pin{position:absolute;top:-6px;transform:translateX(-50%);font-size:13px;font-weight:700;color:var(--coral);white-space:nowrap}
-.hb{display:grid;grid-template-columns:7.5em minmax(0,1fr) 3.5em;gap:10px;align-items:center;font-size:14px;margin:6px 0}
-.hb b{display:block;height:12px;border-radius:6px;background:var(--coral)}
-.hb .bg{background:var(--line);border-radius:6px}
-.hb span:last-child{text-align:right;font-family:Sora,sans-serif}
-.grid2{display:grid;gap:20px;grid-template-columns:minmax(0,1fr)}
-@media(min-width:860px){.grid2{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
-.week{list-style:none;padding:0;margin:0}
-.week li{display:grid;grid-template-columns:4.5em minmax(0,1fr);gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}
-.week b{font-family:Sora,sans-serif}
-.safe{background:#2a1a12;border-top:4px solid var(--coral)}
-.safe ul{margin:0;padding-left:1.2em;max-width:75ch}
-.safe li{margin-bottom:8px}
 .scroll{overflow-x:auto}
-.fig{position:relative;min-height:300px}.fig>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
-footer{font-size:13px;color:var(--mute)}
-.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:12px}
-.kpi{background:var(--bg2);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
-.kpi .v{font-family:Sora,sans-serif;font-size:clamp(21px,4vw,32px);font-weight:700;white-space:nowrap;line-height:1.2;margin:2px 0}
-.kpi .l{font-size:13px;color:var(--mute)}
-.h3{margin:0 0 10px;font-size:18px;font-family:Sora,sans-serif}
-.ins{padding-left:1.2em;margin:0}.ins li{margin-bottom:10px;max-width:62ch}
-.seg{display:flex;gap:6px}.seg button{flex:1}
-.cardprev img{width:100%;max-width:340px;border-radius:16px;display:block;border:1px solid var(--line);background:var(--bg)}
-input[type=text],textarea{background:var(--bg);border:1px solid var(--line);border-radius:10px;min-height:44px;padding:8px 10px;font-size:16px;width:100%;font-family:inherit;color:inherit}
-textarea{resize:vertical;display:block}
-input[type=file]{font-size:15px;margin:6px 0 10px;max-width:100%}
-.tip{margin:16px auto 0;max-width:460px;background:var(--bg2);border:1px solid var(--line);border-left:4px solid var(--teal);border-radius:12px;padding:12px 14px;font-size:15px;min-height:4.6em}
-.tip.hold{border-left-color:var(--coral)}
-.tip b{display:block;font-size:13px;color:var(--mute);font-weight:600;margin-bottom:2px}
-.steps{padding-left:1.3em;margin:0 0 12px}.steps li{margin-bottom:8px}
-.cmp td{white-space:normal;text-align:left;vertical-align:top}.cmp th{text-align:left}
-.guide{margin-top:24px;display:grid;gap:10px;grid-template-columns:minmax(0,1fr)}
-@media(min-width:860px){.guide{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start}}
-details{background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:0 16px}
-summary{cursor:pointer;font-weight:700;font-family:Sora,sans-serif;min-height:52px;display:flex;align-items:center;font-size:17px}
-summary:focus-visible{outline:3px solid var(--warn);outline-offset:2px;border-radius:8px}
-details ol{padding-left:1.3em;margin:0 0 14px}details li{margin-bottom:8px}
-details p{font-size:15.5px}
-@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}}
-.hrbig{font-family:Sora,sans-serif;font-size:36px;font-weight:700;white-space:nowrap;line-height:1}.hrbig small{font-size:14px;color:var(--mute);font-weight:500}
-.st-ok{color:var(--teal)}.st-bad{color:var(--warn)}
-.ready{max-width:460px;margin:12px auto 0;border-radius:12px;padding:10px 14px;font-size:14px;border:1px solid var(--line);background:var(--bg2)}
-.ready b{font-family:Sora,sans-serif}
+
+/* Compact Accordion */
+details.acc{background:var(--bg2);border:1px solid var(--line);border-radius:14px;margin-top:14px;overflow:hidden}
+details.acc summary{cursor:pointer;font-weight:700;font-family:Sora,sans-serif;padding:13px 16px;font-size:15px;display:flex;align-items:center;justify-content:space-between;list-style:none}
+details.acc summary::-webkit-details-marker{display:none}
+details.acc summary::after{content:'+';font-size:18px;color:var(--teal)}
+details.acc[open] summary::after{content:'−'}
+details.acc .acc-body{padding:0 16px 16px;border-top:1px solid var(--line);padding-top:14px}
+
+/* Progress & Charts */
+.track{position:relative;height:56px;margin:22px 6px 6px}
+.track .bar{position:absolute;left:0;right:0;top:24px;height:8px;border-radius:4px;background:var(--line)}
+.track .fill{position:absolute;left:0;top:24px;height:8px;border-radius:4px;background:linear-gradient(90deg,var(--teal),var(--coral))}
+.ms{position:absolute;top:18px;transform:translateX(-50%);text-align:center;font-size:12px;color:var(--mute);white-space:nowrap}
+.ms i{display:block;width:18px;height:18px;border-radius:50%;margin:0 auto 4px;border:3px solid var(--line);background:var(--bg)}
+.ms.ok i{border-color:var(--teal);background:var(--teal)}
+.pin{position:absolute;top:-6px;transform:translateX(-50%);font-size:12px;font-weight:700;color:var(--coral);white-space:nowrap}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,140px),1fr));gap:10px}
+.kpi{background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.kpi .v{font-family:Sora,sans-serif;font-size:clamp(19px,3.5vw,26px);font-weight:700;line-height:1.2;margin:2px 0}
+.kpi .l{font-size:12px;color:var(--mute)}
+.fig{position:relative;min-height:240px}.fig>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.hb{display:grid;grid-template-columns:7.5em minmax(0,1fr) 3.5em;gap:8px;align-items:center;font-size:13px;margin:6px 0}
+.hb b{display:block;height:10px;border-radius:5px;background:var(--coral)}
+.hb .bg{background:var(--line);border-radius:5px}
+.hb span:last-child{text-align:right;font-family:Sora,sans-serif}
+.ins{padding-left:1.2em;margin:0;font-size:14px}.ins li{margin-bottom:8px}
+
+/* Readiness & HR */
+.ready{max-width:440px;margin:10px auto 0;border-radius:11px;padding:9px 12px;font-size:13.5px;border:1px solid var(--line);background:var(--bg2)}
 .ready.go{border-color:var(--teal)}.ready.go b{color:var(--teal)}
 .ready.mod{border-color:var(--warn)}.ready.mod b{color:var(--warn)}
 .ready.easy{border-color:var(--coral)}.ready.easy b{color:var(--coral)}
-.card details{margin-top:12px}
-.card details summary{font-size:15px;min-height:46px}
-.card details ol,.card details p{font-size:14.5px}
-.sess{margin-top:16px}
-.sess .kpis{grid-template-columns:repeat(auto-fit,minmax(min(100%,96px),1fr));gap:8px;margin:10px 0}
-.sess .kpi{padding:10px 12px}.sess .kpi .v{font-size:clamp(18px,3vw,24px)}
-.sess .fig{min-height:190px}
-.sess table{font-size:14px}
-.hot{color:var(--coral)}
-.updbanner{background:var(--teal);color:#032029;padding:10px 16px;text-align:center;font-weight:700;font-size:14px;display:flex;justify-content:center;align-items:center;gap:12px}
+.hrbig{font-family:Sora,sans-serif;font-size:28px;font-weight:700}.hrbig small{font-size:13px;color:var(--mute)}
+.st-ok{color:var(--teal)}.st-bad{color:var(--warn)}
+
+/* Share & Inputs */
+.seg{display:flex;gap:6px}.seg button{flex:1;min-height:38px;font-size:13.5px}
+.cardprev img{width:100%;max-width:300px;border-radius:14px;display:block;border:1px solid var(--line);margin:0 auto}
+input[type=text],textarea{background:var(--bg);border:1px solid var(--line);border-radius:10px;min-height:40px;padding:7px 10px;font-size:14px;width:100%;font-family:inherit;color:inherit}
+.updbanner{background:var(--teal);color:#032029;padding:8px 16px;text-align:center;font-weight:700;font-size:13.5px;display:flex;justify-content:center;align-items:center;gap:12px}
 .updbanner[hidden]{display:none}
-.updbanner button{min-height:34px;padding:4px 12px;background:#032029;color:var(--teal);border:0}
+.updbanner button{min-height:30px;padding:3px 10px;background:#032029;color:var(--teal);border:0}
 @media(prefers-reduced-motion:reduce){.orb{transition:none}}
 </style>
 </head>
 <body>
+
 <div class="updbanner" id="updbanner" hidden>
   <span>New version of Stillwater available.</span>
-  <button id="updbtn">Reload to update</button>
+  <button id="updbtn">Reload</button>
 </div>
-<header class="band"><div class="wrap">
-  <div class="brand"><i></i>Stillwater · apnea trainer</div>
-  <h1 id="h1">Train your breath-hold. Road to 5:00.</h1>
-  <p class="mute">CO₂ &amp; Wonka tables build tolerance to the urge to breathe. O₂ tables teach your body to run on less oxygen. Max tests show how far you've come. Every table scales to your personal best, and the goal is yours to set. <strong style="color:var(--warn)">Dry training only — never in water.</strong></p>
-</div></header>
 
-<main class="band" style="padding-top:8px"><div class="wrap app">
-  <section aria-label="Timer">
-    <div class="tabs" role="group" aria-label="Session type">
-      <button data-m="co2">CO₂ table</button>
-      <button data-m="o2">O₂ table</button>
-      <button data-m="wonka">Wonka</button>
-      <button data-m="max">Max test</button>
-      <button data-m="belly">Breathwork</button>
-    </div>
-    <div class="dial" id="dial" title="During a hold: tap anywhere to log a contraction, press & hold 1s to finish">
-      <div class="orb" id="orb"></div>
-      <svg viewBox="0 0 300 300" aria-hidden="true">
-        <circle cx="150" cy="150" r="132" fill="none" stroke="#0f4a5e" stroke-width="14"/>
-        <circle id="arc" cx="150" cy="150" r="132" fill="none" stroke="#2ec4c4" stroke-width="14" stroke-linecap="round" transform="rotate(-90 150 150)" stroke-dasharray="829.4" stroke-dashoffset="829.4"/>
-        <g id="ticks"></g>
-      </svg>
-      <div class="read" aria-live="polite">
-        <div class="phase" id="phase">Ready</div>
-        <div class="time" id="time">0:00</div>
-        <div class="sub" id="sub"></div>
-        <div class="hrlive" id="hrlive"></div>
-        <div class="dial-hint" id="dialhint" hidden>Tap ring = +1 contraction · Hold 1s = release</div>
-      </div>
-    </div>
-    <div class="ctrl">
-      <button class="go" id="go">Start</button>
-      <button id="act" hidden>Skip</button>
-      <button id="con" hidden>Contraction (0)</button>
-      <button id="stop" disabled>Stop</button>
-    </div>
-    <div class="ready" id="ready" hidden></div>
-    <div class="tip" id="tip"></div>
-    <div class="msg" id="msg" role="status"></div>
-    <div class="card sess" id="sess" hidden>
-      <h3 class="h3" id="sesst" style="margin:0">Live heart rate</h3>
-      <div class="kpis" id="sessm"></div>
-      <div class="fig"><svg id="sesschart" role="img" aria-label="Heart rate across the session, holds shaded"></svg></div>
-      <p class="small mute" style="margin:8px 0 10px">Shaded = holds. Dot = lowest heart rate in each hold. Dashed line on a max test = your PB.</p>
-      <table id="sesstbl" class="stack"></table>
-    </div>
-  </section>
+<!-- Universal Pop-up Dialog for Beginners -->
+<dialog id="infodlg">
+  <div class="dlg-head">
+    <h3 id="dlg-title">Info</h3>
+    <button class="dlg-close" id="dlg-close" aria-label="Close">×</button>
+  </div>
+  <div class="dlg-body" id="dlg-body"></div>
+</dialog>
 
-  <section aria-label="Settings and table">
+<!-- Compact Sticky Header -->
+<header class="topbar">
+  <div class="wrap topbar-in">
+    <div class="brand"><i></i>Stillwater <span class="mute" style="font-weight:400" id="top-goal">· Road to 5:00</span></div>
+    <nav class="nav" role="tablist" aria-label="Main sections">
+      <button role="tab" aria-selected="true" data-tab="train">Train</button>
+      <button role="tab" aria-selected="false" data-tab="stats">Stats &amp; Log</button>
+      <button role="tab" aria-selected="false" data-tab="share">Share &amp; Data</button>
+    </nav>
+    <button class="safe-pill" data-info="safety">⚠ Safety</button>
+  </div>
+</header>
+
+<main class="wrap">
+  <!-- ==================== TAB 1: TRAIN ==================== -->
+  <div id="view-train" class="view on">
+    <div class="app">
+      <!-- Left: Timer Dial -->
+      <section aria-label="Timer">
+        <div class="tabs" role="group" aria-label="Session type">
+          <button data-m="co2">CO₂</button>
+          <button data-m="o2">O₂</button>
+          <button data-m="wonka">Wonka</button>
+          <button data-m="max">Max test</button>
+          <button data-m="belly">Breathwork</button>
+        </div>
+
+        <div class="dial" id="dial">
+          <div class="orb" id="orb"></div>
+          <svg viewBox="0 0 300 300" aria-hidden="true">
+            <circle cx="150" cy="150" r="132" fill="none" stroke="#0f4a5e" stroke-width="14"/>
+            <circle id="arc" cx="150" cy="150" r="132" fill="none" stroke="#2ec4c4" stroke-width="14" stroke-linecap="round" transform="rotate(-90 150 150)" stroke-dasharray="829.4" stroke-dashoffset="829.4"/>
+            <g id="ticks"></g>
+          </svg>
+          <div class="read" aria-live="polite">
+            <div class="phase" id="phase">Ready</div>
+            <div class="time" id="time">0:00</div>
+            <div class="sub" id="sub"></div>
+            <div class="hrlive" id="hrlive"></div>
+            <div class="dial-hint" id="dialhint" hidden>Tap ring = +1 contraction · Hold 1s = release</div>
+          </div>
+        </div>
+
+        <div class="ctrl">
+          <button class="go" id="go">Start</button>
+          <button id="act" hidden>Skip</button>
+          <button id="con" hidden>Contraction (0)</button>
+          <button id="stop" disabled>Stop</button>
+        </div>
+
+        <div class="ready" id="ready" hidden></div>
+        <div class="tip" id="tip"></div>
+        <div class="msg" id="msg" role="status"></div>
+      </section>
+
+      <!-- Right: Compact Controls & Table -->
+      <section aria-label="Settings and schedule">
+        <div class="card">
+          <div class="row">
+            <div>
+              <label for="pbm">Personal Best <button type="button" class="info-btn" data-info="pb" aria-label="What is PB?">?</button></label>
+              <span style="display:flex;gap:4px;align-items:center">
+                <input type="number" id="pbm" min="0" max="15" inputmode="numeric" aria-label="Minutes"><span>m</span>
+                <input type="number" id="pbs" min="0" max="59" inputmode="numeric" aria-label="Seconds"><span>s</span>
+              </span>
+            </div>
+            <div>
+              <label for="goal">Goal</label>
+              <select id="goal"></select>
+            </div>
+            <div>
+              <label for="rounds">Rounds</label>
+              <select id="rounds"><option>6</option><option selected>8</option></select>
+            </div>
+          </div>
+
+          <div class="row" style="margin-top:10px">
+            <div id="wrap-lung">
+              <label for="lungvol">Lung Volume <button type="button" class="info-btn" data-info="frc" aria-label="What is FRC?">?</button></label>
+              <select id="lungvol">
+                <option value="full" selected>Full lungs (100%)</option>
+                <option value="frc">FRC Empty-lung (50%)</option>
+              </select>
+            </div>
+            <div id="wrap-wonka" hidden>
+              <label for="wonkac">Target Contractions <button type="button" class="info-btn" data-info="wonka" aria-label="What is Wonka table?">?</button></label>
+              <select id="wonkac">
+                <option value="3">3 contractions</option>
+                <option value="5" selected>5 contractions</option>
+                <option value="7">7 contractions</option>
+                <option value="10">10 contractions</option>
+              </select>
+            </div>
+            <div id="wrap-breath" hidden>
+              <label for="breathpat">Cadence <button type="button" class="info-btn" data-info="breathwork" aria-label="Breathing guide">?</button></label>
+              <select id="breathpat">
+                <option value="4-0-6-0" selected>Belly 4-6 (calming)</option>
+                <option value="4-4-4-4">Box 4-4-4-4 (focus)</option>
+                <option value="4-7-8-0">Relax 4-7-8 (rest)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="row" style="margin-top:8px">
+            <label class="chk"><input type="checkbox" id="snd" checked> Beeps</label>
+            <label class="chk"><input type="checkbox" id="voice"> Voice coach <button type="button" class="info-btn" data-info="voice" aria-label="Voice coach info">?</button></label>
+            <label class="chk"><input type="checkbox" id="vib" checked> Vibrate</label>
+          </div>
+          <p class="small mute" style="margin:6px 0 0" id="pbhint"></p>
+        </div>
+
+        <!-- Session Schedule Card -->
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:start;gap:8px;margin-bottom:8px">
+            <div id="desc" class="small" style="margin:0"></div>
+            <button type="button" class="info-btn" id="mode-info-btn" data-info="co2" aria-label="How this mode works" style="flex-shrink:0">?</button>
+          </div>
+          <div class="scroll"><table id="tbl"></table></div>
+          <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap">
+            <button type="button" class="small" style="min-height:32px;padding:4px 10px" data-info="recovery">How to do Recovery Breaths</button>
+            <button type="button" class="small" style="min-height:32px;padding:4px 10px" data-info="contractions">What are Contractions?</button>
+            <button type="button" class="small" style="min-height:32px;padding:4px 10px" data-info="plan">Weekly Plan</button>
+          </div>
+        </div>
+
+        <!-- Collapsible Sensors & Morning Check-in -->
+        <details class="acc">
+          <summary>Heart Rate Sensor &amp; Morning Check-in</summary>
+          <div class="acc-body">
+            <div class="row" style="justify-content:space-between;align-items:center">
+              <div>
+                <strong style="font-size:14px">Live Bluetooth HR <button type="button" class="info-btn" data-info="divereflex">?</button></strong>
+                <div class="small mute" id="hrstat" role="status">Not connected</div>
+              </div>
+              <div class="hrbig"><span id="hrbpm">—</span><small> bpm</small></div>
+            </div>
+            <div class="fig" style="min-height:70px;margin-top:8px"><svg id="hrspark" role="img" aria-label="Live heart rate"></svg></div>
+            <p class="small mute" id="hrrr" style="margin:6px 0 8px">Connect a chest strap or watch to track your dive reflex drop.</p>
+            <div class="row">
+              <button id="hrbtn" style="flex:1">Connect Bluetooth HR</button>
+              <label for="fitfile" style="margin:0;flex:1">
+                <span style="display:inline-flex;align-items:center;justify-content:center;width:100%;min-height:42px;border-radius:11px;border:1px solid var(--line);background:var(--bg);padding:7px 12px;cursor:pointer;font-weight:700;font-size:14px;color:var(--ink)">Import Garmin (.fit/.tcx)</span>
+                <input type="file" id="fitfile" accept=".fit,.zip,.tcx" hidden>
+              </label>
+            </div>
+            <p class="small" id="fitmsg" role="status" style="margin:6px 0 0"></p>
+
+            <hr style="border:0;border-top:1px solid var(--line);margin:14px 0">
+            <strong style="font-size:14px">Morning Readiness Check-in <button type="button" class="info-btn" data-info="readiness">?</button></strong>
+            <div class="row" style="margin-top:8px">
+              <div><label for="ci-rhr">Resting HR</label><input type="number" id="ci-rhr" min="25" max="120" placeholder="bpm"></div>
+              <div><label for="ci-bb">Body Battery</label><input type="number" id="ci-bb" min="0" max="100" placeholder="0-100"></div>
+              <div><label for="ci-hrv">HRV (ms)</label><input type="number" id="ci-hrv" min="5" max="250" placeholder="ms"></div>
+              <button id="ci-save" style="flex:1">Save</button>
+            </div>
+            <p class="small mute" id="ci-out" style="margin:6px 0 0"></p>
+          </div>
+        </details>
+
+        <!-- Live / Last Session HR Trace (auto-shows when HR data exists) -->
+        <div class="card" id="sess" hidden>
+          <h3 style="font-size:16px;margin-bottom:8px" id="sesst">Session Heart Rate</h3>
+          <div class="kpis" id="sessm"></div>
+          <div class="fig" style="min-height:170px;margin-top:8px"><svg id="sesschart"></svg></div>
+          <div class="scroll" style="margin-top:8px"><table id="sesstbl"></table></div>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <!-- ==================== TAB 2: STATS & LOG ==================== -->
+  <div id="view-stats" class="view">
     <div class="card">
-      <div class="row">
-        <div><label for="pbm">Personal best (PB)</label>
-          <span style="display:flex;gap:6px;align-items:center"><input type="number" id="pbm" min="0" max="15" inputmode="numeric" aria-label="Minutes"> <span>m</span>
-          <input type="number" id="pbs" min="0" max="59" inputmode="numeric" aria-label="Seconds"> <span>s</span></span></div>
-        <div><label for="goal">Your goal</label><select id="goal"></select></div>
-        <div><label for="rounds">Rounds</label><select id="rounds"><option>6</option><option selected>8</option></select></div>
+      <h2 id="ptitle">Progress</h2>
+      <div class="track" id="track"></div>
+      <div class="kpis" id="kpis" style="margin-top:16px"></div>
+    </div>
+
+    <div class="grid2" style="margin-top:16px">
+      <div class="card">
+        <h3 style="font-size:16px;margin-bottom:8px">Max Test Progression</h3>
+        <div class="fig"><svg id="chart"></svg></div>
       </div>
-      <div class="row" style="margin-top:10px">
-        <div id="wrap-lung">
-          <label for="lungvol">Lung volume</label>
-          <select id="lungvol">
-            <option value="full" selected>Full lungs (100%)</option>
-            <option value="frc">FRC / Passive exhale (50%)</option>
-          </select>
+      <div class="card">
+        <h3 style="font-size:16px;margin-bottom:8px">Coach's Notes &amp; Phase Split <button type="button" class="info-btn" data-info="phases">?</button></h3>
+        <ul class="ins" id="ins"></ul>
+        <h3 style="font-size:15px;margin:14px 0 6px">30-Day Training Mix</h3>
+        <div id="mix"></div>
+      </div>
+    </div>
+
+    <div class="grid2" style="margin-top:16px">
+      <div class="card">
+        <h3 style="font-size:16px;margin-bottom:8px">Heart Rate vs Hold Time <button type="button" class="info-btn" data-info="divereflex">?</button></h3>
+        <div class="fig" style="min-height:210px"><svg id="hvh"></svg></div>
+        <ul class="ins" id="hvhins" style="margin-top:8px"></ul>
+      </div>
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+          <h3 style="font-size:16px">Session Log</h3>
+          <button id="clr" class="small" style="min-height:32px;padding:4px 10px">Clear</button>
         </div>
-        <div id="wrap-wonka" hidden>
-          <label for="wonkac">Contractions / hold</label>
-          <select id="wonkac">
-            <option value="3">3 contractions</option>
-            <option value="5" selected>5 contractions</option>
-            <option value="7">7 contractions</option>
-            <option value="10">10 contractions</option>
-          </select>
+        <div class="scroll"><table id="hist"></table></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== TAB 3: SHARE & DATA ==================== -->
+  <div id="view-share" class="view">
+    <div class="grid2">
+      <div class="card">
+        <h3 style="font-size:17px;margin-bottom:10px">Share Progress Card</h3>
+        <div class="row" style="margin-bottom:12px">
+          <div style="flex:1 1 100%"><label>Template</label><div class="seg"><button data-tpl="progress" aria-pressed="true">Progress</button><button data-tpl="session" aria-pressed="false">Last session</button><button data-tpl="minimal" aria-pressed="false">Minimal</button></div></div>
+          <div style="flex:1 1 160px"><label>Size</label><div class="seg"><button id="f-feed" aria-pressed="true">Feed 4:5</button><button id="f-story" aria-pressed="false">Story 9:16</button></div></div>
+          <div style="flex:1 1 150px"><label for="handle">Handle</label><input id="handle" type="text" maxlength="30" placeholder="@yourhandle"></div>
         </div>
-        <div id="wrap-breath" hidden>
-          <label for="breathpat">Breathing cadence</label>
-          <select id="breathpat">
-            <option value="4-0-6-0" selected>Belly 4-6 (calming)</option>
-            <option value="4-4-4-4">Box 4-4-4-4 (focus)</option>
-            <option value="4-7-8-0">Relax 4-7-8 (deep rest)</option>
-          </select>
+        <div class="cardprev"><img id="cardimg" alt="Progress card preview"></div>
+        <div class="ctrl"><button class="go" id="sharecard" hidden>Share…</button><button id="savecard" data-dl hidden>Save PNG</button></div>
+        <p class="small mute" id="cardhint" style="margin-top:8px">Long-press image on phone or right-click to save.</p>
+      </div>
+
+      <div class="card">
+        <h3 style="font-size:17px;margin-bottom:8px">Caption &amp; Backup</h3>
+        <textarea id="caption" rows="5" readonly></textarea>
+        <div class="ctrl"><button id="copycap">Copy Caption</button></div>
+
+        <h3 style="font-size:16px;margin:18px 0 6px">Export Data</h3>
+        <div class="ctrl">
+          <button id="dlcsv" data-dl hidden>Download CSV</button>
+          <button id="dljson" data-dl hidden>Download JSON</button>
+          <button id="cpcsv">Copy CSV</button>
+          <button id="cpjson">Copy JSON</button>
         </div>
+
+        <h3 style="font-size:16px;margin:18px 0 6px">Restore Backup</h3>
+        <input type="file" id="impfile" accept=".json,application/json" style="font-size:13px;margin-bottom:6px">
+        <textarea id="imptext" rows="2" placeholder="Or paste JSON backup here"></textarea>
+        <div class="ctrl"><button id="impbtn">Merge into Log</button></div>
+        <p class="msg" id="xmsg" role="status" style="text-align:left"></p>
       </div>
-      <div class="row" style="margin-top:8px">
-        <label class="chk"><input type="checkbox" id="snd" checked> Beeps</label>
-        <label class="chk"><input type="checkbox" id="voice"> Voice coach</label>
-        <label class="chk"><input type="checkbox" id="vib" checked> Vibrate</label>
-      </div>
-      <p class="small mute" style="margin-top:8px;margin-bottom:0" id="pbhint"></p>
-    </div>
-    <div class="card" style="margin-top:16px">
-      <div id="desc" class="small"></div>
-      <div class="scroll"><table id="tbl"></table></div>
-    </div>
-
-    <div class="card" style="margin-top:16px">
-      <div class="row" style="justify-content:space-between;align-items:center">
-        <div><h3 class="h3" style="margin:0 0 2px">Heart rate · Bluetooth</h3><div class="small mute" id="hrstat" role="status">Not connected</div></div>
-        <div class="hrbig"><span id="hrbpm">—</span><small> bpm</small></div>
-      </div>
-      <div class="fig" style="min-height:90px;margin-top:12px"><svg id="hrspark" role="img" aria-label="Live heart rate, last two minutes"></svg></div>
-      <p class="small mute" id="hrrr" style="margin:8px 0 0">Connect a watch or strap to track your dive reflex — how far your heart rate drops during each hold.</p>
-      <div class="ctrl" style="margin-top:12px"><button id="hrbtn">Connect heart rate</button></div>
-      <details><summary>Connecting a Garmin Descent MK2i</summary>
-        <ol>
-          <li>On the watch: heart-rate widget → hold <strong>MENU</strong> → <strong>Options</strong> → <strong>Broadcast Heart Rate</strong>.</li>
-          <li>Open this page in <strong>Chrome</strong> on Android, Windows or Mac. iPhone browsers don't support Web Bluetooth (the Bluefy browser does).</li>
-          <li>Tap <em>Connect heart rate</em> and pick your watch from the list.</li>
-        </ol>
-        <p><strong>Watch not in the list?</strong> Garmin's MK2i manual describes broadcasting to ANT+ devices. If the watch never appears, it's probably broadcasting over ANT+ only, which phones and browsers can't receive. A Bluetooth chest strap (e.g. Garmin HRM-Pro Plus, Polar H10) works and is more accurate during holds.</p>
-        <p><strong>HRV:</strong> live HRV needs beat-to-beat intervals. Wrist broadcasts usually send heart rate only, so the dive-reflex numbers work but live HRV may stay blank. Chest straps send beat-to-beat data.</p>
-      </details>
-      <h3 class="h3" style="margin:18px 0 4px">No Bluetooth? Import from Garmin</h3>
-      <p class="small mute" style="margin:0 0 8px">Record an activity on the watch while you train, then import it here. Heart rate is matched to your sessions by time and analysed the same way.</p>
-      <label for="fitfile">Garmin activity file (.fit, .zip or .tcx)</label>
-      <input type="file" id="fitfile" accept=".fit,.zip,.tcx,application/zip,application/octet-stream">
-      <p class="small" id="fitmsg" role="status" style="margin:4px 0 0"></p>
-      <details><summary>How to record and export on the MK2i</summary>
-        <ol>
-          <li>Once: on the watch, hold <strong>MENU</strong> → <strong>System</strong> → <strong>Data Recording</strong> → <strong>Every Second</strong>.</li>
-          <li>Before a session: start a non-dive activity on the watch (for example <strong>Yoga</strong> or <strong>Cardio</strong>), then start the session here. Dive modes won't start on land.</li>
-          <li>After the session: stop and save the activity, let it sync to Garmin Connect.</li>
-          <li>On <strong>connect.garmin.com</strong> in a browser (phone: switch to desktop site), open the activity → gear icon → <strong>Export Original</strong> (.zip) or <strong>Export to TCX</strong>.</li>
-          <li>Choose that file above. Every session recorded here during the activity gets its heart-rate analysis.</li>
-        </ol>
-      </details>
-    </div>
-
-    <div class="card" style="margin-top:16px">
-      <h3 class="h3">Morning check-in</h3>
-      <p class="small mute">Copy last night's numbers from Garmin Connect each morning. After 3 check-ins you get a daily Z-score readiness verdict.</p>
-      <div class="row">
-        <div><label for="ci-rhr">Resting HR</label><input type="number" id="ci-rhr" min="25" max="120" inputmode="numeric" placeholder="bpm"></div>
-        <div><label for="ci-bb">Body Battery</label><input type="number" id="ci-bb" min="0" max="100" inputmode="numeric" placeholder="0–100"></div>
-        <div><label for="ci-hrv">HRV (optional)</label><input type="number" id="ci-hrv" min="5" max="250" inputmode="numeric" placeholder="ms"></div>
-        <button id="ci-save" style="flex:1 1 120px">Save today</button>
-      </div>
-      <p class="small" id="ci-out" style="margin:10px 0 0"></p>
-    </div>
-  </section>
-</div></main>
-
-<section class="band" style="background:var(--bg2)"><div class="wrap">
-  <h2 id="ptitle">Progress</h2>
-  <div class="track" id="track"></div>
-  <div class="grid2" style="margin-top:28px">
-    <div>
-      <h3 class="h3">Latest max tests</h3>
-      <div id="hbars"></div>
-    </div>
-    <div>
-      <h3 class="h3">Session log</h3>
-      <div class="scroll"><table id="hist"></table></div>
-      <button id="clr" style="margin-top:12px">Clear history</button>
     </div>
   </div>
-</div></section>
-
-<section class="band" id="analysis"><div class="wrap">
-  <h2 id="atitle">Training analysis</h2>
-  <div class="kpis" id="kpis"></div>
-  <div class="fig" style="margin-top:20px"><svg id="chart" role="img" aria-label="Max test results over time"></svg></div>
-  <div class="grid2" style="margin-top:24px">
-    <div><h3 class="h3">Coach's notes</h3><ul class="ins" id="ins"></ul></div>
-    <div><h3 class="h3">Training mix · last 30 days</h3><div id="mix"></div>
-      <p class="small mute" style="margin-top:10px">Ideal week: 2× CO₂/Wonka, 1× O₂, 1× max test, breathwork any time.</p></div>
-  </div>
-  <div class="grid2" style="margin-top:28px">
-    <div><h3 class="h3">Heart rate vs hold time · max tests</h3>
-      <div class="fig" style="min-height:260px"><svg id="hvh" role="img" aria-label="Max tests: heart rate before the hold against hold time"></svg></div>
-      <p class="small mute" style="margin-top:8px">Each dot is a max test. Left = calmer heart before the hold. Up = longer hold. Coral = stronger dive reflex.</p></div>
-    <div><h3 class="h3">What your heart says about your PB</h3><ul class="ins" id="hvhins"></ul></div>
-  </div>
-</div></section>
-
-<section class="band" style="background:var(--bg2)" id="export"><div class="wrap">
-  <h2>Export &amp; share</h2>
-  <div class="grid2">
-    <div>
-      <h3 class="h3">Instagram progress card</h3>
-      <div class="row" style="margin-bottom:14px">
-        <div style="flex:1 1 100%"><label>Template</label><div class="seg" role="group" aria-label="Card template"><button data-tpl="progress" aria-pressed="true">Progress</button><button data-tpl="session" aria-pressed="false">Last session</button><button data-tpl="minimal" aria-pressed="false">Minimal</button></div></div>
-        <div style="flex:1 1 220px"><label>Size</label><div class="seg" role="group" aria-label="Card size"><button id="f-feed" aria-pressed="true">Feed 4:5</button><button id="f-story" aria-pressed="false">Story 9:16</button></div></div>
-        <div style="flex:1 1 180px"><label for="handle">Name / handle (optional)</label><input id="handle" type="text" maxlength="30" placeholder="@yourhandle"></div>
-      </div>
-      <div class="cardprev"><img id="cardimg" alt="Preview of your breath-hold progress card"></div>
-      <div class="ctrl"><button class="go" id="sharecard" hidden>Share to Instagram…</button><button id="savecard" data-dl hidden>Save image (PNG)</button></div>
-      <p class="small mute" id="cardhint">Long-press the image (phone) or right-click → Save image, then post it.</p>
-    </div>
-    <div>
-      <h3 class="h3">Ready-made caption</h3>
-      <textarea id="caption" rows="8" readonly aria-label="Instagram caption"></textarea>
-      <div class="ctrl"><button id="copycap">Copy caption</button></div>
-      <h3 class="h3" style="margin-top:26px">Your data</h3>
-      <p class="small mute">CSV opens in Excel or Google Sheets for your own analysis. JSON is a full backup to move your log to another phone or browser.</p>
-      <div class="ctrl">
-        <button id="dlcsv" data-dl hidden>Download CSV</button>
-        <button id="dljson" data-dl hidden>Download JSON backup</button>
-        <button id="cpcsv">Copy CSV</button>
-        <button id="cpjson">Copy JSON</button>
-      </div>
-      <h3 class="h3" style="margin-top:26px">Restore from backup</h3>
-      <label for="impfile">Choose a JSON backup file</label>
-      <input type="file" id="impfile" accept=".json,application/json">
-      <textarea id="imptext" rows="3" placeholder="…or paste the JSON here" aria-label="Paste JSON backup"></textarea>
-      <div class="ctrl"><button id="impbtn">Merge into my log</button></div>
-      <p class="msg" id="xmsg" role="status" style="text-align:left"></p>
-    </div>
-  </div>
-</div></section>
-
-<section class="band"><div class="wrap grid2">
-  <div>
-    <h2>Weekly plan</h2>
-    <ul class="week">
-      <li><b>Mon</b><span>CO₂ table (or Wonka contractions)</span></li>
-      <li><b>Tue</b><span>Rest — chest &amp; diaphragm stretches, 10 min breathwork</span></li>
-      <li><b>Wed</b><span>O₂ table</span></li>
-      <li><b>Thu</b><span>CO₂ table (or FRC empty-lung simulation)</span></li>
-      <li><b>Fri</b><span>Rest</span></li>
-      <li><b>Sat</b><span>Max test → PB updates, next week's tables level up</span></li>
-      <li><b>Sun</b><span>Rest</span></li>
-    </ul>
-  </div>
-  <div>
-    <h2>Where to start</h2>
-    <ol class="steps">
-      <li><strong>Week one:</strong> 5 minutes of <em>Breathwork</em> (Belly 4-6) every day until it feels automatic.</li>
-      <li>Do one <em>Max test</em> to set your starting PB. During any hold, tap anywhere on the ring timer each time your diaphragm contracts.</li>
-      <li>Enable <strong>Voice coach</strong> to train completely eyes-closed without looking at the screen.</li>
-      <li>Track your <strong>Easy vs Struggle phase</strong> in the analysis section to see whether CO₂ tolerance or mental grit is driving your gains.</li>
-    </ol>
-    <p class="mute small">Everyone progresses at a different pace. Going from 1–2 minutes to 5 minutes of static apnea usually takes months of consistent training. Don't force big jumps.</p>
-  </div>
-</div></section>
-
-<section class="band" style="background:var(--bg2)" id="guide"><div class="wrap">
-  <h2>The full guide: advanced protocols &amp; mechanics</h2>
-  <table class="stack cmp">
-    <thead><tr><th>Session</th><th>What it trains</th><th>Fixed</th><th>Changes</th><th>How it feels</th></tr></thead>
-    <tbody>
-      <tr><td><strong>Breathwork</strong></td><td>Parasympathetic relaxation &amp; CO₂ pacing (Belly 4-6, Box 4-4-4-4, 4-7-8).</td><td>—</td><td>—</td><td>Calm, no holds</td></tr>
-      <tr><td><strong>CO₂ table</strong></td><td>Tolerance to rising CO₂</td><td>Hold time (50% PB)</td><td>Rest drops by 15 s</td><td>Easy start, tough finish; contractions come earlier</td></tr>
-      <tr><td><strong>O₂ table</strong></td><td>Running on low oxygen</td><td>Rest (2:00)</td><td>Hold climbs (50→80% PB)</td><td>Full recovery each round, long final holds</td></tr>
-      <tr><td><strong>Wonka table</strong></td><td>Contraction tolerance without clock-watching</td><td>Rest (1:00) &amp; target contractions</td><td>Hold duration varies by body response</td><td>Purely internal focus; release after Nth contraction</td></tr>
-      <tr><td><strong>Max test</strong></td><td>Measures PB, Easy Phase &amp; Struggle Phase</td><td>—</td><td>—</td><td>One hold, as long as it stays comfortable</td></tr>
-    </tbody>
-  </table>
-
-  <div class="guide">
-    <details open><summary>Eyes-closed controls &amp; Voice Coach</summary>
-      <ol>
-        <li><strong>Tap anywhere on the dial</strong> during a hold to log every diaphragm contraction (or press your Bluetooth earphone play/pause button).</li>
-        <li><strong>Press &amp; hold the dial for 1 second</strong> to finish a Max test or Wonka hold without opening your eyes.</li>
-        <li><strong>Voice Coach:</strong> speaks phase transitions, countdowns, and 30-second elapsed markers during Max tests so you stay completely still.</li>
-      </ol>
-    </details>
-    <details><summary>Easy-Going Phase vs Struggle Phase</summary>
-      <p>Every static breath-hold has two distinct physiological phases:</p>
-      <ol>
-        <li><strong>Easy-Going Phase:</strong> From the start of the hold until your very first diaphragm contraction. Driven by CO₂ tolerance and relaxation.</li>
-        <li><strong>Struggle Phase:</strong> From the first contraction until you breathe. Driven by mental composure and hypoxia tolerance.</li>
-      </ol>
-      <p class="small mute">Log every contraction during your holds to track both phases and your late-hold contraction frequency (contractions/min).</p>
-    </details>
-    <details><summary>FRC (Empty-Lung) Training</summary>
-      <p>Functional Residual Capacity (FRC) holds start after a passive, relaxed exhale rather than a full inhale. This simulates the lung compression of a 10–15m dive while staying dry on your bed.</p>
-      <p class="small mute">Switching Lung Volume to <strong>FRC (50%)</strong> automatically scales CO₂ and O₂ hold times to half your full-lung PB. Never force air out before an FRC hold—just exhale naturally and stop.</p>
-    </details>
-    <details><summary>Wonka Contraction Tables</summary>
-      <p>Instead of staring at a timer, you hold until you feel a set number of contractions (e.g., 5 contractions), then press &amp; hold the dial to release, take 1:00 of recovery/belly breathing, and repeat.</p>
-    </details>
-  </div>
-</div></section>
-
-<section class="band safe"><div class="wrap">
-  <h2>Safety — read this first</h2>
-  <ul>
-    <li><strong>Dry only.</strong> Never practise breath-holds in a pool, the sea, a bathtub, or while driving or standing. Low-oxygen blackout can happen without warning, and in water it kills.</li>
-    <li><strong>Don't hyperventilate</strong> before a hold. It delays the urge to breathe without adding oxygen, increasing blackout risk.</li>
-    <li><strong>Stop</strong> if you feel dizzy, tingling, tunnel vision, confusion or chest pain.</li>
-    <li>One table per day at most; never combine CO₂ and O₂ on the same day.</li>
-  </ul>
-</div></section>
-
-<footer class="band" style="padding-top:0;background:#2a1a12"><div class="wrap">Your training data is stored locally on this device (IndexedDB + localStorage). Use the JSON backup to move it to another device.</div></footer>
+</main>
 
 <script>
 {
@@ -436,7 +429,54 @@ const $=s=>document.querySelector(s);
 const fmt=s=>{s=Math.max(0,Math.round(s));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
 const store={get(k,d){try{const v=localStorage.getItem('apnea_'+k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem('apnea_'+k,JSON.stringify(v))}catch(e){}}};
 
-/* Lightweight IndexedDB wrapper for scalable history & HR time-series */
+/* Beginner-Friendly Pop-up Knowledge Base */
+const INFO={
+  safety:{title:'⚠ Crucial Safety Rules',html:`<p><strong>Dry training only.</strong> Never practise breath-holds in a swimming pool, ocean, bathtub, or while standing/driving. Shallow-water or low-oxygen blackout can happen suddenly without warning, and in water it is fatal.</p>
+    <ul><li><strong>Do not hyperventilate:</strong> Fast, deep breathing before a hold tricks your brain by flushing CO₂ without adding oxygen, increasing blackout risk.</li>
+    <li><strong>Stop immediately</strong> if you feel dizzy, tingling in fingers/lips, tunnel vision, or chest discomfort.</li>
+    <li>Limit training to <strong>one table per day</strong>. Never combine CO₂ and O₂ tables on the same day.</li></ul>`},
+  pb:{title:'Personal Best (PB)',html:`<p>Your <strong>Personal Best (PB)</strong> is the longest comfortable breath-hold you have achieved in a <em>Max test</em>.</p><p>Stillwater automatically calculates all your CO₂ and O₂ training intervals as a percentage of this number so your workouts are never too easy or dangerously hard.</p>`},
+  co2:{title:'What is a CO₂ Table?',html:`<p>A <strong>CO₂ table</strong> trains your tolerance to the urge to breathe.</p><p>When you hold your breath, the urge to breathe is triggered by rising carbon dioxide (CO₂)—not lack of oxygen. In this table, your <strong>hold time stays fixed</strong> (50% of PB), while your <strong>rest shrinks</strong> every round so CO₂ builds up gradually.</p>`},
+  o2:{title:'What is an O₂ Table?',html:`<p>An <strong>O₂ table</strong> adapts your body to function calmly when oxygen levels drop.</p><p>Your <strong>rest stays long and fixed</strong> (2:00) so you clear CO₂ completely between rounds, while your <strong>hold time grows longer</strong> each round (climbing from 50% up to 80% of your PB).</p>`},
+  wonka:{title:'What is a Wonka Table?',html:`<p>Named after freediving champion Stig Severinsen's training method, a <strong>Wonka table</strong> removes clock-watching anxiety.</p><p>Instead of holding for a fixed number of seconds, you hold until you feel a specific number of <strong>diaphragm contractions</strong> (e.g., 5 contractions), tap the ring for each one, then hold the ring for 1 second to release and rest for 1 minute.</p>`},
+  max:{title:'How to do a Max Test',html:`<p>A <strong>Max test</strong> measures your current benchmark once a week.</p><ol><li>Relax for 2 minutes during the breathe-up (or tap <em>Start hold now</em> when your heart rate settles).</li><li>Take one full, unforced breath and hold.</li><li><strong>Tap anywhere on the dial</strong> each time your belly twitches (contraction).</li><li>When you need to breathe, <strong>press &amp; hold the dial for 1 second</strong> (or tap <em>Done</em>), then perform 3 recovery breaths.</li></ol>`},
+  breathwork:{title:'Guided Breathwork Cadences',html:`<p>Used to calm your nervous system before holds or on rest days:</p><ul><li><strong>Belly 4-6:</strong> Inhale 4s into your belly, exhale slowly 6s. Longer exhales activate the vagus nerve and lower heart rate.</li><li><strong>Box 4-4-4-4:</strong> Equal inhale, hold, exhale, and empty pause—ideal for mental focus.</li><li><strong>Relax 4-7-8:</strong> Deep parasympathetic down-regulation for recovery.</li></ul>`},
+  frc:{title:'FRC (Empty-Lung Training)',html:`<p><strong>Functional Residual Capacity (FRC)</strong> means starting a breath-hold after a normal, passive exhale—without inhaling deeply first.</p><p>This mimics the reduced lung volume and chest pressure of a 10–15 meter dive while staying safely on dry land. Selecting <strong>FRC (50%)</strong> automatically halves your table hold times. <em>Never force air out of your lungs; simply exhale naturally and stop.</em></p>`},
+  contractions:{title:'Diaphragm Contractions',html:`<p><strong>Contractions</strong> are involuntary twitches or spasms in your diaphragm/belly during a hold—similar to a suppressed hiccup.</p><p>They are caused by rising CO₂, <strong>not</strong> low oxygen. The first contraction means your body is working, not that you are out of air. Relax your shoulders and tap the ring each time one happens so the app can track your tolerance.</p>`},
+  phases:{title:'Easy-Going vs Struggle Phase',html:`<p>Every static hold has two distinct phases:</p><ul><li><strong>Easy-Going Phase:</strong> From the start of the hold until your <em>first</em> contraction. A longer easy phase means higher CO₂ tolerance and better relaxation.</li><li><strong>Struggle Phase:</strong> From your first contraction until you breathe. This measures your mental composure under discomfort.</li></ul>`},
+  recovery:{title:'Recovery Breathing (Hook Breathing)',html:`<p>Perform <strong>3 recovery breaths</strong> immediately after every single hold to restore oxygen rapidly and prevent light-headedness:</p><ol><li>Exhale just a tiny puff of air (don't empty your lungs).</li><li>Inhale fast and full through your mouth.</li><li>Hold for 2–3 seconds with gentle pressure against a closed throat.</li><li>Exhale slowly and repeat 3 times.</li></ol>`},
+  voice:{title:'Voice Coach & Eyes-Closed Mode',html:`<p>Looking at a bright screen raises your heart rate and burns oxygen. Turn on <strong>Voice coach</strong> to keep your eyes closed:</p><ul><li>Speaks round transitions and the 10-second final breath warning.</li><li>Announces every 30 seconds elapsed during a Max test.</li><li><strong>Eyes-closed controls:</strong> Tap anywhere on the timer ring to log a contraction (or click your Bluetooth earphone button); press &amp; hold the ring for 1 second to finish a hold.</li></ul>`},
+  divereflex:{title:'Mammalian Dive Reflex',html:`<p>When you hold your breath and relax, your body triggers the <strong>Mammalian Dive Reflex</strong>—slowing your heart rate (bradycardia) to conserve oxygen.</p><p>A drop of <strong>10% to 30%</strong> during a hold is a strong sign of deep relaxation and efficient oxygen conservation.</p>`},
+  readiness:{title:'Morning Z-Score Readiness',html:`<p>Enter your morning Resting HR, Garmin Body Battery, and HRV from last night.</p><p>After 3 days, Stillwater compares today's numbers against your 14-day rolling average and standard deviation (<strong>Z-score</strong>) to tell you whether today is a green light for a Max test or a day for light breathwork.</p>`},
+  plan:{title:'Recommended Weekly Schedule',html:`<ul><li><strong>Mon:</strong> CO₂ table (or Wonka contractions)</li><li><strong>Tue:</strong> Rest + 5–10 min Belly 4-6 breathwork</li><li><strong>Wed:</strong> O₂ table</li><li><strong>Thu:</strong> CO₂ table (or FRC empty-lung practice)</li><li><strong>Fri:</strong> Complete rest</li><li><strong>Sat:</strong> Max test (updates your PB for next week)</li><li><strong>Sun:</strong> Complete rest</li></ul>`}
+};
+
+const dlg=$('#infodlg');
+function openInfo(key){
+  const item=INFO[key];if(!item)return;
+  $('#dlg-title').textContent=item.title;
+  $('#dlg-body').innerHTML=item.html;
+  dlg.showModal();
+}
+document.addEventListener('click',e=>{
+  const btn=e.target.closest('[data-info]');
+  if(btn){e.preventDefault();e.stopPropagation();openInfo(btn.dataset.info)}
+});
+$('#dlg-close').addEventListener('click',()=>dlg.close());
+dlg.addEventListener('click',e=>{if(e.target===dlg)dlg.close()});
+
+/* Top Navigation Tabs */
+document.querySelectorAll('.nav button').forEach(btn=>{
+  btn.addEventListener('click',()=>{
+    const targetTab=btn.dataset.tab;
+    document.querySelectorAll('.nav button').forEach(b=>b.setAttribute('aria-selected',b===btn));
+    document.querySelectorAll('.view').forEach(v=>v.classList.toggle('on',v.id==='view-'+targetTab));
+    if(targetTab==='stats'){drawChart();drawHvh()}
+    if(targetTab==='share'){drawCard()}
+  });
+});
+
+/* IndexedDB wrapper */
 const idb={
   db:null,
   open(){return new Promise(res=>{if(this.db)return res(this.db);try{const req=indexedDB.open('stillwater_db',1);req.onupgradeneeded=e=>{const d=e.target.result;if(!d.objectStoreNames.contains('kv'))d.createObjectStore('kv')};req.onsuccess=e=>{this.db=e.target.result;res(this.db)};req.onerror=()=>res(null)}catch(e){res(null)}})},
@@ -451,24 +491,24 @@ if(!['co2','o2','wonka','max','belly'].includes(mode))mode='co2';
 let run=null,raf=0,ac=null,wl=null,clrArm=false,checkins=store.get('checkins',[]);
 
 const DESC={
- co2:'<p><strong>CO₂ table</strong> — fixed hold (50% of effective PB), rest drops by 15 s every round. Trains tolerance to rising CO₂.</p>',
- o2:'<p><strong>O₂ table</strong> — fixed 2-minute rest, hold climbs from 50% to 80% of effective PB. Trains adaptation to low oxygen.</p>',
- wonka:'<p><strong>Wonka table</strong> — hold until you hit your target number of contractions, then press &amp; hold the dial (or tap Done) to take a 1:00 recovery break.</p>',
- max:'<p><strong>Max test</strong> — 2 minutes of calm breathe-up, then hold as long as comfortable. Tap the ring on each contraction; hold ring 1s when done.</p>',
- belly:'<p><strong>Guided breathwork</strong> — 5 minutes of paced breathing, no holds. Select Belly 4-6, Box 4-4-4-4, or Relax 4-7-8 above.</p>'
+ co2:'<strong>CO₂ Table:</strong> Fixed hold (50% PB), shrinking rest. Builds CO₂ tolerance.',
+ o2:'<strong>O₂ Table:</strong> Fixed 2:00 rest, holds climb from 50% to 80% PB.',
+ wonka:'<strong>Wonka Table:</strong> Hold until target contractions, then hold ring 1s to rest.',
+ max:'<strong>Max Test:</strong> 2:00 breathe-up, then hold as long as comfortable.',
+ belly:'<strong>Guided Breathwork:</strong> 5 minutes of paced breathing, no holds.'
 };
 const TIPS={
- prep:['Before you start','Lie down or sit supported — never in water. Relax your jaw and shoulders. During holds, tap the ring for contractions.'],
- recov:['Recovery breaths · 2–3×','Exhale a little → inhale fast and full → hold and press 2–3 s → slow exhale. Repeat.'],
- calm:['Belly breathing','Inhale through the nose, belly rises. Exhale slowly through the mouth, longer than the inhale. Follow the orb.'],
- last:['Final breath','Exhale slowly until nearly empty, then one full breath (or passive exhale for FRC). Hold at the long beep.'],
- co2:['Hold · CO₂ table','Tap anywhere on the ring each time a contraction hits. Stay loose — fighting contractions burns oxygen.'],
- o2:['Hold · O₂ table','Total stillness, quiet mind. Dizzy, tingling or tunnel vision? Let go right away and do recovery breaths.'],
- wonka:['Hold · Wonka table','Count your contractions by tapping the ring. Once you hit your target count, press & hold the ring 1s to release.'],
- max:['Hold · max test','Hold while comfortable. Tap the ring on each contraction to measure Easy vs Struggle phases. Press & hold 1s to finish.'],
- settled:['Heart rate settled','Your heart has calmed to a low, steady level — the best moment to start. Take your final breath and begin the hold.'],
- end:['Done','3 recovery breaths, then breathe normally. Sit for a moment before standing up.'],
- belly:['Guided cadence','Follow the expanding and contracting orb. Keep your shoulders heavy and jaw unclenched.']
+ prep:['Ready','Lie down or sit supported (never in water). Tap the ring during holds to log contractions.'],
+ recov:['Recovery Breaths (3×)','Small exhale → fast full inhale → hold & press 2–3s → slow exhale.'],
+ calm:['Belly Breathing','Inhale through nose (belly rises). Exhale slowly through mouth.'],
+ last:['Final Breath','Exhale nearly empty, then take one comfortable full breath (or passive exhale for FRC).'],
+ co2:['Hold · CO₂ Table','Tap anywhere on the ring when a contraction hits. Stay loose and relaxed.'],
+ o2:['Hold · O₂ Table','Complete stillness. If dizzy or tingling, stop immediately and do recovery breaths.'],
+ wonka:['Hold · Wonka Table','Tap the ring on each contraction. Hold ring 1s once you reach your target count.'],
+ max:['Hold · Max Test','Tap the ring on each contraction. Press & hold ring 1s when finished.'],
+ settled:['Heart Rate Settled','Your pulse is low and steady—ideal moment to take your final breath and start.'],
+ end:['Done','Do 3 recovery breaths, then breathe normally. Sit up slowly.'],
+ belly:['Guided Cadence','Follow the expanding and shrinking orb. Keep jaw and shoulders loose.']
 };
 
 function effPb(){return lungVol==='frc'?Math.max(15,Math.round(pb*0.5)):pb}
@@ -488,7 +528,7 @@ function steps(m){
   s.push({t:'recover',d:60});return s;
 }
 
-/* audio, Web Speech API voice coach, vibration, wake lock */
+/* Audio, Speech & MediaSession */
 function initAudio(){try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();ac.resume()}catch(e){}}
 function beep(f,dur,n){if(!ac||!$('#snd').checked)return;n=n||1;try{for(let k=0;k<n;k++){const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+k*(dur+.1);o.frequency.value=f;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.3,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+dur);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+dur+.05)}}catch(e){}}
 function speak(txt){
@@ -499,17 +539,16 @@ function buzz(p){if(!$('#vib').checked)return;try{navigator.vibrate&&navigator.v
 async function lock(){try{wl=await navigator.wakeLock.request('screen')}catch(e){}}
 function unlock(){try{wl&&wl.release()}catch(e){}wl=null}
 
-/* MediaSession API for earphone button hands-free contraction logging */
 function setupMediaSession(){
   if(!('mediaSession' in navigator))return;
   try{
-    navigator.mediaSession.metadata=new MediaMetadata({title:'Stillwater Apnea Session',artist:'Tap Play/Pause to log contraction'});
+    navigator.mediaSession.metadata=new MediaMetadata({title:'Stillwater Apnea',artist:'Click Play/Pause to log contraction'});
     navigator.mediaSession.setActionHandler('play',()=>{if(run&&cur().t==='hold')contraction();else togglePause()});
     navigator.mediaSession.setActionHandler('pause',()=>{if(run&&cur().t==='hold')contraction();else togglePause()});
   }catch(e){}
 }
 
-/* runner */
+/* Runner */
 const now=()=>performance.now();
 const cur=()=>run.st[run.idx];
 const elapsed=()=>((run.paused?run.pausedAt:now())-run.t0)/1000;
@@ -554,13 +593,9 @@ function cue(){
   }else if(t==='rest'){
     if(run.idx>0){beep(990,.15,2);buzz([120,80,120]);speak('Breathe. Round '+(s.i+1)+', '+fmt(s.d))}
     else speak('Round 1, breathe for '+fmt(s.d));
-  }else if(t==='breathe'){
-    speak('Breathe up for 2 minutes');
-  }else if(t==='recover'){
-    beep(990,.15,2);buzz([120,80,120]);speak('Session complete. Take 3 recovery breaths');
-  }else if(t==='belly'){
-    speak('Begin guided breathwork');
-  }
+  }else if(t==='breathe'){speak('Breathe up for 2 minutes')}
+  else if(t==='recover'){beep(990,.15,2);buzz([120,80,120]);speak('Session complete. Take 3 recovery breaths')}
+  else if(t==='belly'){speak('Begin guided breathwork')}
 }
 function togglePause(){
   if(!run)return start();
@@ -579,9 +614,9 @@ function finish(complete,holdSec){
   if(mode==='max'){
     if(holdSec==null){msg='Test stopped before the hold.'}
     else{entry.r=Math.round(holdSec);
-      if(lungVol==='full'&&entry.r>pb){msg='New PB! '+fmt(entry.r)+' — your tables just levelled up.';pb=entry.r;store.set('pb',pb);setPbInputs()}
+      if(lungVol==='full'&&entry.r>pb){msg='New PB! '+fmt(entry.r)+' — tables updated.';pb=entry.r;store.set('pb',pb);setPbInputs()}
       else msg='Result: '+fmt(entry.r)+(lungVol==='frc'?' (FRC).':'. PB stays at '+fmt(pb)+'.');
-      if(lungVol==='full'&&entry.r>=target)msg+=' Goal reached — time to set a bigger one?';
+      if(lungVol==='full'&&entry.r>=target)msg+=' Goal reached!';
       hist.unshift(entry);speak('Hold finished. '+fmt(entry.r))}
   }else if(mode==='belly'){
     entry.r=complete?300:Math.round(holdSec||0);entry.c=null;
@@ -589,7 +624,7 @@ function finish(complete,holdSec){
     msg=complete?'5 minutes of breathwork done.':'Stopped after '+fmt(entry.r)+'.';
   }else{
     entry.r=run.done;entry.n=total;hist.unshift(entry);
-    msg=complete?'Table complete — '+total+'/'+total+' rounds. Finish with recovery breaths.':'Stopped at round '+run.done+'/'+total+'.';
+    msg=complete?'Table complete — '+total+'/'+total+' rounds.':'Stopped at round '+run.done+'/'+total+'.';
   }
   hist=hist.slice(0,2000);idb.set('hist',hist);
   cancelAnimationFrame(raf);run=null;unlock();beep(660,.3,3);buzz([200,100,200,100,200]);
@@ -615,17 +650,17 @@ function contraction(){
   if(cur().i==null||cur().i===0)run.contr.push(sec);
   buzz([60]);
   const cnt=run.roundContr.length;
-  $('#con').textContent='Contraction ('+cnt+') · last '+fmt(sec);
+  $('#con').textContent='Contraction ('+cnt+')';
   if(mode==='wonka'&&cnt>=wonkaTarget){
     beep(740,.15,2);
     speak(wonkaTarget+' contractions reached. Release when ready');
   }
 }
 
-/* Hands-free dial gestures: tap anywhere = +1 contraction, long-press 900ms = finish/next hold */
+/* Dial touch gestures */
 let pressTimer=null,longPressed=false;
 const dialEl=$('#dial');
-dialEl.addEventListener('pointerdown',e=>{
+dialEl.addEventListener('pointerdown',()=>{
   if(!run||cur().t!=='hold')return;
   longPressed=false;
   pressTimer=setTimeout(()=>{
@@ -633,14 +668,14 @@ dialEl.addEventListener('pointerdown',e=>{
     if(mode==='max'||mode==='wonka')act();
   },900);
 });
-dialEl.addEventListener('pointerup',e=>{
+dialEl.addEventListener('pointerup',()=>{
   clearTimeout(pressTimer);
   if(!run||cur().t!=='hold')return;
   if(!longPressed)contraction();
 });
 dialEl.addEventListener('pointercancel',()=>clearTimeout(pressTimer));
 
-/* drawing */
+/* Drawing */
 const LAB={rest:'Breathe',hold:'Hold',breathe:'Breathe-up',recover:'Recover',belly:'Breathwork'};
 let lastTip='';
 function setTip(k,isHold){
@@ -653,12 +688,12 @@ function draw(){
   if(!run){
     const st=steps(mode);
     time=mode==='max'?fmt(effPb()):mode==='wonka'?rounds+'×'+wonkaTarget+'c':fmt(st.reduce((a,x)=>a+(x.t==='recover'?0:x.d),0));
-    sub=mode==='max'?(lungVol==='frc'?'FRC mode · ':'')+'PB '+fmt(pb)+' · goal '+fmt(target):mode==='belly'?'Guided cadence '+breathPat:'Total time · '+rounds+' rounds';
+    sub=mode==='max'?(lungVol==='frc'?'FRC · ':'')+'PB '+fmt(pb)+' · goal '+fmt(target):mode==='belly'?'Cadence '+breathPat:'Total · '+rounds+' rounds';
     orb.style.transform='translate(-50%,-50%) scale(.72)';
     if(mode==='belly')tip='belly';
   }else{
     const s=cur(),e=elapsed();isHold=s.t==='hold';
-    phase=LAB[s.t]+(s.i!=null?' · round '+(s.i+1)+'/'+rounds:'')+(run.paused?' · paused':'');
+    phase=LAB[s.t]+(s.i!=null?' · '+(s.i+1)+'/'+rounds:'')+(run.paused?' · paused':'');
     const p=e%cad.tot;
     let cueTxt='',sc=.72;
     if(p<cad.inh){cueTxt='Inhale… '+Math.ceil(cad.inh-p);sc=.6+.4*(p/cad.inh)}
@@ -670,7 +705,7 @@ function draw(){
       frac=mode==='wonka'?Math.min(1,run.roundContr.length/wonkaTarget):Math.min(1,e/target);
       time=fmt(e);
       if(mode==='wonka')sub='Contractions: '+run.roundContr.length+' / '+wonkaTarget;
-      else sub=e>=target?'Goal '+fmt(target)+' smashed!':e>pb?'Past your PB of '+fmt(pb)+'!':'PB '+fmt(pb)+' · goal '+fmt(target);
+      else sub=e>=target?'Goal '+fmt(target)+' reached!':e>pb?'Past PB ('+fmt(pb)+')!':'PB '+fmt(pb)+' · goal '+fmt(target);
       tip=mode==='wonka'?'wonka':'max';
     }else{
       frac=e/s.d;const rem=s.d-e;time=fmt(Math.ceil(rem));
@@ -726,6 +761,7 @@ function ui(){
   $('#wrap-lung').hidden=mode==='belly'||mode==='wonka';
   $('#wrap-wonka').hidden=mode!=='wonka';
   $('#wrap-breath').hidden=mode!=='belly';
+  $('#mode-info-btn').dataset.info=mode==='belly'?'breathwork':mode;
   const a=$('#act'),c=$('#con');
   if(running){const t=cur().t;
     a.hidden=mode==='belly';
@@ -736,7 +772,7 @@ function ui(){
   }else{a.hidden=true;c.hidden=true;$('#go').hidden=false;a.className=''}
 }
 
-/* tables, progress, log */
+/* Tables & Progress */
 function renderTable(){
   $('#desc').innerHTML=DESC[mode];
   const t=$('#tbl'),cad=parseCadence();
@@ -748,18 +784,18 @@ function renderTable(){
       +(cad.h2?'<tr><td>Hold empty</td><td>'+cad.h2+' s</td></tr>':'')
       +'<tr><td>Total session</td><td>5:00</td></tr></tbody>';
   }else if(mode==='max'){
-    t.innerHTML='<thead><tr><th>Phase</th><th>Time</th></tr></thead><tbody><tr><td>Breathe-up</td><td>2:00</td></tr><tr><td>Hold ('+(lungVol==='frc'?'FRC empty lung':'Full lungs')+')</td><td class="h">as long as comfortable</td></tr></tbody>';
+    t.innerHTML='<thead><tr><th>Phase</th><th>Time</th></tr></thead><tbody><tr><td>Breathe-up</td><td>2:00</td></tr><tr><td>Hold ('+(lungVol==='frc'?'FRC empty lung':'Full lungs')+')</td><td class="h">comfortable max</td></tr></tbody>';
   }else if(mode==='wonka'){
     t.innerHTML='<thead><tr><th>Round</th><th>Breathe</th><th>Hold Target</th></tr></thead><tbody>'+table(mode).map((r,i)=>'<tr><td>'+(i+1)+'</td><td>'+fmt(r.rest)+'</td><td class="h">'+r.targetC+' contractions</td></tr>').join('')+'</tbody>';
   }else{
     t.innerHTML='<thead><tr><th>Round</th><th>Breathe</th><th>Hold'+(lungVol==='frc'?' (FRC)':'')+'</th></tr></thead><tbody>'+table(mode).map((r,i)=>'<tr><td>'+(i+1)+'</td><td>'+fmt(r.rest)+'</td><td class="h">'+fmt(r.hold)+'</td></tr>').join('')+'</tbody>';
   }
-  $('#pbhint').textContent=pb<30?'Enter your PB from a max test — or just run a max test first.':'PB '+fmt(pb)+' · '+(pb>=target?'goal of '+fmt(target)+' reached — raise the bar?':fmt(target-pb)+' to go to '+fmt(target));
+  $('#pbhint').textContent=pb<30?'Run a Max test first to set your baseline PB.':'PB '+fmt(pb)+' · '+(pb>=target?'Goal reached!':fmt(target-pb)+' left to '+fmt(target));
   ticks();draw();
 }
 function renderHeader(){
   const g=fmt(target);
-  $('#h1').textContent='Train your breath-hold. Road to '+g+'.';
+  $('#top-goal').textContent='· Road to '+g;
   document.title='Stillwater · Road to '+g;
 }
 function renderProgress(){
@@ -770,14 +806,12 @@ function renderProgress(){
   if(target%60)h+='<div class="ms'+(pb>=target?' ok':'')+'" style="left:100%"><i></i>'+fmt(target)+'</div>';
   h+='<div class="pin" style="left:'+Math.max(8,Math.min(92,p*100)).toFixed(1)+'%">PB '+fmt(pb)+'</div>';
   $('#track').innerHTML=h;
-  $('#ptitle').textContent=pb>=target?'Goal of '+fmt(target)+' reached — PB '+fmt(pb):'PB '+fmt(pb)+' — '+Math.round(p*100)+'% of the way to '+fmt(target);
-  const mx=hist.filter(x=>x.m==='max'&&x.lv!=='frc').slice(0,8);
-  $('#hbars').innerHTML=mx.length?mx.map(x=>'<div class="hb"><span>'+dstr(x.d)+'</span><span class="bg"><b style="width:'+Math.min(100,x.r/target*100).toFixed(1)+'%"></b></span><span>'+fmt(x.r)+'</span></div>').join('')+'<p class="small mute">Full width = your goal ('+fmt(target)+')</p>':'<p class="mute">No full-lung max tests yet. Run one to set your starting point.</p>';
-  $('#hist').innerHTML=hist.length?'<thead><tr><th>Date</th><th>Session</th><th>Result</th><th>Contractions (1st / Total)</th><th>Heart</th></tr></thead><tbody>'+hist.slice(0,12).map(x=>{
+  $('#ptitle').textContent=pb>=target?'Goal of '+fmt(target)+' reached — PB '+fmt(pb):'PB '+fmt(pb)+' ('+Math.round(p*100)+'% of '+fmt(target)+')';
+  $('#hist').innerHTML=hist.length?'<thead><tr><th>Date</th><th>Session</th><th>Result</th><th>Contractions</th><th>Heart</th></tr></thead><tbody>'+hist.slice(0,15).map(x=>{
     const cTxt=x.c!=null?fmt(x.c)+(x.cs&&x.cs.length>1?' ('+x.cs.length+'×)':''):'—';
     const resTxt=(x.m==='max'||x.m==='belly')?fmt(x.r)+(x.lv==='frc'?' FRC':''):x.r+'/'+x.n+(x.lv==='frc'?' FRC':'');
     return '<tr><td>'+dstr(x.d)+'</td><td>'+NM[x.m]+'</td><td>'+resTxt+'</td><td>'+cTxt+'</td><td>'+heartCell(x.h)+'</td></tr>';
-  }).join('')+'</tbody>':'<tbody><tr><td class="mute">No sessions yet.</td></tr></tbody>';
+  }).join('')+'</tbody>':'<tbody><tr><td class="mute">No sessions logged yet.</td></tr></tbody>';
   $('#clr').hidden=!hist.length;
   renderHeader();renderAnalysis();drawChart();drawCard();
 }
@@ -806,14 +840,14 @@ $('#wonkac').addEventListener('change',e=>{wonkaTarget=+e.target.value;store.set
 $('#breathpat').addEventListener('change',e=>{breathPat=e.target.value;store.set('breathpat',breathPat);renderTable()});
 
 $('#clr').addEventListener('click',()=>{
-  if(!clrArm){clrArm=true;$('#clr').textContent='Sure? Tap again to clear';setTimeout(()=>{clrArm=false;$('#clr').textContent='Clear history'},4000);return}
-  hist=[];idb.set('hist',hist);clrArm=false;$('#clr').textContent='Clear history';renderProgress();
+  if(!clrArm){clrArm=true;$('#clr').textContent='Confirm clear?';setTimeout(()=>{clrArm=false;$('#clr').textContent='Clear'},4000);return}
+  hist=[];idb.set('hist',hist);clrArm=false;$('#clr').textContent='Clear';renderProgress();
 });
 document.addEventListener('keydown',e=>{if(e.code==='Space'&&e.target===document.body){e.preventDefault();if(run&&cur().t==='hold')contraction();else togglePause()}});
 document.addEventListener('visibilitychange',()=>{if(run&&document.visibilityState==='visible')lock()});
 
-/* analysis */
-const DAY=864e5,NM={co2:'CO₂ table',o2:'O₂ table',wonka:'Wonka table',max:'Max test',belly:'Breathwork'},COL={co2:'#2ec4c4',o2:'#ffd166',wonka:'#a78bfa',max:'#ff7a59',belly:'#8fb3bb'};
+/* Analysis */
+const DAY=864e5,NM={co2:'CO₂',o2:'O₂',wonka:'Wonka',max:'Max test',belly:'Breathwork'},COL={co2:'#2ec4c4',o2:'#ffd166',wonka:'#a78bfa',max:'#ff7a59',belly:'#8fb3bb'};
 function dstr(t){return new Date(t).toLocaleDateString('en-GB',{day:'numeric',month:'short'})}
 const sg=v=>(v>=0?'+':'−')+fmt(Math.abs(v));
 function stats(){
@@ -828,7 +862,6 @@ function stats(){
   if(pb<target&&s.slope>0.5){const base=Math.max(pb,s.fitNow||0);s.eta=nw+(target-base)/s.slope*7*DAY}
   const co=hist.filter(x=>(x.m==='co2'||x.m==='wonka')&&x.c!=null).sort((a,b)=>a.d-b.d);s.cDelta=null;
   if(co.length>=4){const k=Math.min(3,Math.floor(co.length/2)),av=a=>a.reduce((p,x)=>p+x.c,0)/a.length;s.cFirst=av(co.slice(0,k));s.cLast=av(co.slice(-k));s.cDelta=s.cLast-s.cFirst}
-  /* Easy vs Struggle phase on max tests with contractions */
   const mxc=mx.filter(x=>x.c!=null&&x.r>x.c);
   if(mxc.length){
     const last=mxc[mxc.length-1];
@@ -848,31 +881,21 @@ function renderAnalysis(){
   const s=stats(),nw=Date.now(),g=fmt(target);
   const K=[
     ['Personal best',fmt(pb),Math.round(Math.min(1,pb/target)*100)+'% of '+g],
-    ['Gained since first test',s.gain!=null?sg(s.gain):'—',s.first?'from '+fmt(s.first.r)+' · '+dstr(s.first.d):'no max test yet'],
-    ['Progress rate',s.slope!=null?(s.slope>=0?'+':'−')+Math.abs(Math.round(s.slope))+' s/week':'—',s.slope!=null?'trend from '+s.mx.length+' max tests':'needs ≥2 tests, ≥3 days apart'],
-    ['Easy / Struggle split',s.easyPct!=null?s.easyPct+'% / '+(100-s.easyPct)+'%':'—',s.struggleSec!=null?'struggle phase: '+fmt(s.struggleSec):'tap dial on contractions'],
-    ['Sessions 7 / 30 days',s.n7+' / '+s.n30,'avg '+(s.n28/4).toFixed(1)+' per week']];
+    ['Total gain',s.gain!=null?sg(s.gain):'—',s.first?'from '+fmt(s.first.r):'run a max test'],
+    ['Weekly pace',s.slope!=null?(s.slope>=0?'+':'−')+Math.abs(Math.round(s.slope))+' s/wk':'—',s.eta?new Date(s.eta).toLocaleDateString('en-GB',{month:'short',year:'numeric'}):'needs ≥2 tests'],
+    ['Easy / Struggle',s.easyPct!=null?s.easyPct+'% / '+(100-s.easyPct)+'%':'—',s.struggleSec!=null?'struggle: '+fmt(s.struggleSec):'tap dial on hold'],
+    ['Sessions (7d / 30d)',s.n7+' / '+s.n30,(s.n28/4).toFixed(1)+' / week']];
   $('#kpis').innerHTML=K.map(k=>'<div class="kpi"><div class="l">'+k[0]+'</div><div class="v">'+k[1]+'</div><div class="l">'+k[2]+'</div></div>').join('');
-  $('#atitle').textContent=!s.mx.length?'Training analysis — start with a max test':s.slope>0?'Your PB is climbing about '+Math.round(s.slope)+' seconds a week':'Training analysis · PB '+fmt(pb);
   const I=[];
-  if(!s.mx.length)I.push('No max test yet. Run one to set your baseline — every table and stat here depends on your PB.');
-  if(pb>=target)I.push('You\'ve hit your '+g+' goal. Raise it in the settings to keep the progress bar honest.');
-  if(s.easyPct!=null){
-    I.push('Latest max test split: '+s.easyPct+'% Easy-Going Phase (before 1st contraction) and '+(100-s.easyPct)+'% Struggle Phase ('+fmt(s.struggleSec)+').'+(s.cRate?' Contraction frequency averaged '+s.cRate+' per minute during the struggle phase.':''));
-  }
-  if(s.cDelta!=null)I.push(s.cDelta>0?'Your first CO₂ contraction now arrives '+Math.round(s.cDelta)+' s later ('+fmt(s.cFirst)+' → '+fmt(s.cLast)+'). CO₂ tolerance is improving.':'Your first CO₂ contraction hasn\'t moved later yet ('+fmt(s.cFirst)+' → '+fmt(s.cLast)+'). Focus on total relaxation during holds.');
-  else I.push('Tap anywhere on the dial during holds to log contractions. After 4 sessions, your Easy/Struggle phase & CO₂ trends appear here.');
-  if(s.co2c!=null&&s.co2c<.75)I.push('You\'re often not finishing CO₂ tables (avg '+Math.round(s.co2c*100)+'% of rounds). Drop your PB by 10–15 s for now.');
-  if(s.o2c!=null&&s.o2c<.75)I.push('O₂ tables often end early (avg '+Math.round(s.o2c*100)+'% of rounds). Lower your PB setting slightly.');
+  if(!s.mx.length)I.push('Run a Max test to establish your baseline PB.');
+  if(s.easyPct!=null)I.push('Latest Max test: '+s.easyPct+'% Easy Phase (before 1st contraction) and '+(100-s.easyPct)+'% Struggle Phase ('+fmt(s.struggleSec)+').'+(s.cRate?' Contraction rate: '+s.cRate+'/min.':''));
+  if(s.cDelta!=null)I.push(s.cDelta>0?'First CO₂ contraction delayed by +'+Math.round(s.cDelta)+' s ('+fmt(s.cFirst)+' → '+fmt(s.cLast)+').':'First contraction time steady ('+fmt(s.cFirst)+' → '+fmt(s.cLast)+'). Focus on relaxation.');
+  else I.push('Tap the ring during holds to log contractions and unlock Easy/Struggle phase tracking.');
   const hd=hist.filter(x=>x.h&&x.h.drop!=null).sort((a,b)=>a.d-b.d);
-  if(hd.length){const L5=hd.slice(-5),av=Math.round(L5.reduce((a,x)=>a+x.h.drop,0)/L5.length);let t='Dive reflex: your heart rate drops '+av+'% on average during holds (last '+L5.length+' sessions).';
-    const lat=L5.map(x=>x.h.lat).filter(v=>v!=null);if(lat.length)t+=' Onset latency averages '+Math.round(lat.reduce((a,v)=>a+v,0)/lat.length)+' s into the hold.';
-    I.push(t)}
-  const byLv={go:[],mod:[],easy:[]};s.mx.forEach(x=>{const r=readinessFor(dayKey(x.d));if(r)byLv[r.level].push(x.r)});
-  if(byLv.go.length>=2&&(byLv.mod.length+byLv.easy.length)>=2){const a=byLv.go.reduce((p,v)=>p+v,0)/byLv.go.length,lo=[...byLv.mod,...byLv.easy],b=lo.reduce((p,v)=>p+v,0)/lo.length;I.push('Max tests on “good to go” mornings average '+fmt(a)+' vs '+fmt(b)+' on lower-readiness days.')}
+  if(hd.length){const L5=hd.slice(-5),av=Math.round(L5.reduce((a,x)=>a+x.h.drop,0)/L5.length);I.push('Dive reflex: average heart rate drop of −'+av+'% during holds.')}
   $('#ins').innerHTML=I.map(t=>'<li>'+t+'</li>').join('');
   const tot=s.n30||1;
-  $('#mix').innerHTML=s.n30?Object.keys(NM).map(k=>'<div class="hb"><span>'+NM[k]+'</span><span class="bg"><b style="width:'+((s.mix[k]||0)/tot*100).toFixed(1)+'%;background:'+COL[k]+'"></b></span><span>'+(s.mix[k]||0)+'</span></div>').join(''):'<p class="mute">No sessions in the last 30 days.</p>';
+  $('#mix').innerHTML=s.n30?Object.keys(NM).map(k=>'<div class="hb"><span>'+NM[k]+'</span><span class="bg"><b style="width:'+((s.mix[k]||0)/tot*100).toFixed(1)+'%;background:'+COL[k]+'"></b></span><span>'+(s.mix[k]||0)+'</span></div>').join(''):'<p class="mute small">No sessions in last 30 days.</p>';
   $('#caption').value=caption(s);
   if(typeof renderHvh==='function')try{renderHvh()}catch(e){}
 }
@@ -880,26 +903,22 @@ const chart=$('#chart');
 function drawChart(){
   const W=chart.clientWidth,H=chart.clientHeight;if(!W||!H)return;
   const mx=hist.filter(x=>x.m==='max'&&x.lv!=='frc').sort((a,b)=>a.d-b.d);
-  if(!mx.length){chart.innerHTML='<text x="'+W/2+'" y="'+H/2+'" text-anchor="middle" fill="#93b7bf" font-size="15">Your chart appears after the first max test</text>';return}
-  const L=46,R=18,T=26,B=34,narrow=W<520,t0=mx[0].d,t1=Math.max(mx[mx.length-1].d,t0+7*DAY);
+  if(!mx.length){chart.innerHTML='<text x="'+W/2+'" y="'+H/2+'" text-anchor="middle" fill="#93b7bf" font-size="14">Appears after your first max test</text>';return}
+  const L=42,R=14,T=20,B=28,t0=mx[0].d,t1=Math.max(mx[mx.length-1].d,t0+7*DAY);
   const ymax=Math.max(target,...mx.map(x=>x.r))*1.08,X=t=>L+(t-t0)/(t1-t0)*(W-L-R),Y=v=>T+(1-v/ymax)*(H-T-B);
-  const maxMin=Math.floor(ymax/60),stp=narrow?Math.max(2,Math.ceil(maxMin/4)):Math.max(1,Math.ceil(maxMin/8));
+  const maxMin=Math.floor(ymax/60),stp=Math.max(1,Math.ceil(maxMin/5));
   let h='';
-  for(let m=0;m<=maxMin;m+=stp){const y=Y(m*60).toFixed(1);h+='<line x1="'+L+'" x2="'+(W-R)+'" y1="'+y+'" y2="'+y+'" stroke="#0f4a5e"/><text x="'+(L-8)+'" y="'+(+y+4)+'" text-anchor="end" fill="#93b7bf" font-size="12">'+m+':00</text>'}
+  for(let m=0;m<=maxMin;m+=stp){const y=Y(m*60).toFixed(1);h+='<line x1="'+L+'" x2="'+(W-R)+'" y1="'+y+'" y2="'+y+'" stroke="#0f4a5e"/><text x="'+(L-6)+'" y="'+(+y+4)+'" text-anchor="end" fill="#93b7bf" font-size="11">'+m+':00</text>'}
   const ty=Y(target).toFixed(1);
-  h+='<line x1="'+L+'" x2="'+(W-R)+'" y1="'+ty+'" y2="'+ty+'" stroke="#ff7a59" stroke-dasharray="6 5" stroke-width="2"/><text x="'+(W-R)+'" y="'+(ty-8)+'" text-anchor="end" fill="#ff7a59" font-size="13" font-weight="700">goal '+fmt(target)+'</text>';
+  h+='<line x1="'+L+'" x2="'+(W-R)+'" y1="'+ty+'" y2="'+ty+'" stroke="#ff7a59" stroke-dasharray="5 4" stroke-width="2"/><text x="'+(W-R)+'" y="'+(ty-6)+'" text-anchor="end" fill="#ff7a59" font-size="12" font-weight="700">goal '+fmt(target)+'</text>';
   const pts=mx.map(x=>[X(x.d),Y(x.r)]);
   h+='<polyline fill="none" stroke="#2ec4c4" stroke-width="3" stroke-linejoin="round" points="'+pts.map(p=>p[0].toFixed(1)+','+p[1].toFixed(1)).join(' ')+'"/>';
-  h+=pts.map((p,i)=>'<circle cx="'+p[0].toFixed(1)+'" cy="'+p[1].toFixed(1)+'" r="5" fill="#04222f" stroke="'+(mx[i].r>=pb?'#ff7a59':'#2ec4c4')+'" stroke-width="3"><title>'+dstr(mx[i].d)+' · '+fmt(mx[i].r)+'</title></circle>').join('');
-  const lp=pts[pts.length-1];
-  h+='<text x="'+Math.max(L+20,Math.min(lp[0],W-R-24)).toFixed(1)+'" y="'+(lp[1]+24).toFixed(1)+'" text-anchor="middle" fill="#e7f5f6" font-size="14" font-weight="700">'+fmt(mx[mx.length-1].r)+'</text>';
-  const xl=narrow?[t0,t1]:[t0,(t0+t1)/2,t1];
-  h+=xl.map((t,i)=>'<text x="'+X(t).toFixed(1)+'" y="'+(H-10)+'" text-anchor="'+(i===0?'start':i===xl.length-1?'end':'middle')+'" fill="#93b7bf" font-size="12">'+dstr(t)+'</text>').join('');
+  h+=pts.map((p,i)=>'<circle cx="'+p[0].toFixed(1)+'" cy="'+p[1].toFixed(1)+'" r="4.5" fill="#04222f" stroke="'+(mx[i].r>=pb?'#ff7a59':'#2ec4c4')+'" stroke-width="3"/>').join('');
   chart.innerHTML=h;
 }
 const roChart=new ResizeObserver(drawChart);roChart.observe(chart);
 
-/* Instagram card */
+/* Instagram Card */
 let cardFmt=store.get('cardfmt','feed');const cv=document.createElement('canvas');
 let cardTpl=store.get('cardtpl','progress');
 function avgDrop(){const a=hist.filter(x=>x.h&&x.h.drop!=null).slice(0,5);return a.length?Math.round(a.reduce((p,x)=>p+x.h.drop,0)/a.length):null}
@@ -909,8 +928,6 @@ function drawCard(){
   const T=(t,px,py,f,c,al)=>{x.font=f;x.fillStyle=c;x.textAlign=al||'left';x.fillText(t,px,py)};
   const box=(bx,by,bw,bh,r,fill,stroke)=>{x.beginPath();if(x.roundRect)x.roundRect(bx,by,bw,bh,r);else x.rect(bx,by,bw,bh);if(fill){x.fillStyle=fill;x.fill()}if(stroke){x.strokeStyle=stroke;x.lineWidth=2;x.stroke()}};
   let g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,'#0b4a60');g.addColorStop(.45,'#05293a');g.addColorStop(1,'#020e14');x.fillStyle=g;x.fillRect(0,0,W,H);
-  g=x.createRadialGradient(W*.8,-60,20,W*.8,-60,H*.6);g.addColorStop(0,'rgba(120,230,230,.28)');g.addColorStop(1,'rgba(120,230,230,0)');x.fillStyle=g;x.fillRect(0,0,W,H);
-  x.lineWidth=3;for(let k=0;k<7;k++){x.strokeStyle='rgba(190,250,250,'+(.07-k*.008)+')';x.beginPath();for(let px=0;px<=W;px+=20){const py=60+k*46+Math.sin(px/140+k*1.7)*14+Math.sin(px/53+k)*5;px?x.lineTo(px,py):x.moveTo(px,py)}x.stroke()}
   const top=story?230:104,bottom=story?H-230:H-64;
   T('Stillwater',M,top,'700 34px '+F,TE);
   T(new Date().toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'}),W-M,top,'500 30px '+F,MU,'right');
@@ -921,138 +938,98 @@ function drawCard(){
     return y+Math.ceil(items.length/cols)*(ch+gap)-gap};
   const progressBar=(y)=>{T('Road to '+fmt(target),M,y,'700 34px '+F,INK);T(pct,W-M,y,'700 34px '+F,YE,'right');y+=28;
     const bw=W-2*M;box(M,y,bw,26,13,'#0f4a5e');const gg=x.createLinearGradient(M,0,M+bw,0);gg.addColorStop(0,TE);gg.addColorStop(1,CO);box(M,y,Math.max(26,bw*p),26,13,gg);
-    const mins=Math.floor(target/60),st=mins>6?2:1;for(let m=st;m<=mins;m+=st){const tx=M+m*60/target*bw;T(m+':00',Math.min(tx,W-M),y+68,'500 24px '+F,pb>=m*60?INK:MU,tx>W-M-30?'right':'center')}
-    return y+70};
+    return y+50};
   if(cardTpl==='minimal'){
     const R=story?360:300,cy=story?H*.45:H*.47;
     x.lineCap='round';x.lineWidth=44;x.strokeStyle='rgba(15,74,94,.9)';x.beginPath();x.arc(W/2,cy,R,0,7);x.stroke();
     const ag=x.createLinearGradient(W/2-R,cy-R,W/2+R,cy+R);ag.addColorStop(0,TE);ag.addColorStop(1,CO);x.strokeStyle=ag;x.beginPath();x.arc(W/2,cy,R,-Math.PI/2,-Math.PI/2+Math.max(.02,p)*2*Math.PI);x.stroke();x.lineCap='butt';
     x.textBaseline='middle';T(fmt(pb),W/2,cy-20,'700 '+(story?220:190)+'px '+F,INK,'center');T('static apnea PB',W/2,cy+(story?110:96),'500 38px '+F,MU,'center');x.textBaseline='alphabetic';
     T(pb>=target?'Goal of '+fmt(target)+' reached':Math.round(p*100)+'% of my '+fmt(target)+' goal',W/2,cy+R+(story?140:110),'700 44px '+F,YE,'center');
-    if(s.gain>0)T('+'+fmt(s.gain)+' since my first test',W/2,cy+R+(story?200:162),'500 32px '+F,MU,'center');
   }else if(cardTpl==='session'){
     const L=store.get('lasthr',null),e=L?(hist.find(h=>Math.abs(h.d-L.d)<10000)||null):hist[0];
     let y=top+(story?130:100);
-    if(!e&&!L){T('No sessions yet',M,y+120,'700 90px '+F,INK);T('Train once, then come back for your session card.',M,y+190,'500 32px '+F,MU)}
+    if(!e&&!L){T('No sessions yet',M,y+120,'700 90px '+F,INK)}
     else{const m=L?L.m:e.m,d=L?L.d:e.d;
       T(NM[m]+' · '+new Date(d).toLocaleDateString('en-GB',{day:'numeric',month:'short'}),M,y,'500 36px '+F,MU);
       const hero=e?(e.m==='max'||e.m==='belly'?fmt(e.r):e.r+'/'+e.n):(L.holds&&L.holds[0]?fmt(L.holds[0].dur):'—');
       const hs=story?280:230;y+=hs*.8;T(hero,M-6,y,'700 '+hs+'px '+F,INK);
-      if(e){const tag=e.m==='max'?(e.r>=(e.pb||pb)&&e.r>=pb?'New personal best':'PB '+fmt(pb)):e.m==='belly'?'guided breathwork':'rounds complete';x.font='700 '+hs+'px '+F;const hw=x.measureText(hero).width;
-        if(M+hw+40+300<W-M){T(tag,M+hw+36,y-hs*.52,'700 34px '+F,e.m==='max'&&tag.startsWith('New')?YE:TE);T(e.m==='max'?'hold time':e.m==='belly'?'breathwork':NM[m],M+hw+36,y-hs*.52+44,'500 28px '+F,MU)}
-        else{y+=56;T(tag,M,y,'700 34px '+F,TE)}}
       y+=story?90:60;
-      const ch=Math.max(220,(bottom-90)-(y+(story?230:190))-60);
-      if(L&&L.ser&&L.ser.length>2){const ser=L.ser,bp=ser.map(v=>v[1]),lo=Math.min(...bp)-4,hi=Math.max(...bp)+4,hold0=L.holds&&L.holds[0]?L.holds[0].ts:null;
-        const t1=Math.max(ser[ser.length-1][0],m==='max'&&hold0!=null&&L.pb?hold0+L.pb+6:0,30),cx0=M,cw=W-2*M,cy0=y,X=t=>cx0+t/t1*cw,Y=b=>cy0+(1-(b-lo)/(hi-lo))*ch;
-        box(cx0-20,cy0-50,cw+40,ch+80,28,'rgba(255,255,255,.035)');T('Heart rate',cx0,cy0-14,'600 26px '+F,MU);T(Math.round(hi-4)+' bpm',W-M,cy0-14,'500 24px '+F,MU,'right');
-        let a=null;ser.forEach((v,k)=>{if(v[2]&&a==null)a=v[0];if((!v[2]||k===ser.length-1)&&a!=null){x.fillStyle='rgba(255,122,89,.14)';x.fillRect(X(a),cy0,Math.max(3,X(v[0])-X(a)),ch);x.fillStyle=CO;x.fillRect(X(a),cy0,Math.max(3,X(v[0])-X(a)),5);T('hold',X(a)+14,cy0+38,'700 26px '+F,CO);a=null}});
-        if(m==='max'&&hold0!=null&&L.pb){const px=X(hold0+L.pb);x.setLineDash([12,10]);x.strokeStyle=YE;x.lineWidth=4;x.beginPath();x.moveTo(px,cy0);x.lineTo(px,cy0+ch);x.stroke();x.setLineDash([]);T('PB',px-10,cy0+34,'700 26px '+F,YE,'right')}
-        const ag=x.createLinearGradient(0,cy0,0,cy0+ch);ag.addColorStop(0,'rgba(46,196,196,.35)');ag.addColorStop(1,'rgba(46,196,196,0)');
-        x.beginPath();ser.forEach((v,k)=>k?x.lineTo(X(v[0]),Y(v[1])):x.moveTo(X(v[0]),Y(v[1])));x.lineTo(X(ser[ser.length-1][0]),cy0+ch);x.lineTo(X(ser[0][0]),cy0+ch);x.closePath();x.fillStyle=ag;x.fill();
-        x.beginPath();ser.forEach((v,k)=>k?x.lineTo(X(v[0]),Y(v[1])):x.moveTo(X(v[0]),Y(v[1])));x.strokeStyle=TE;x.lineWidth=6;x.lineJoin='round';x.stroke();
-        (L.holds||[]).forEach(h=>{if(h.ts==null)return;x.beginPath();x.arc(X(h.ts+h.tMin),Y(h.min),11,0,7);x.fillStyle=CO;x.fill();x.lineWidth=4;x.strokeStyle='#04222f';x.stroke()});
-        y+=ch+60;
-        const H0=L.holds||[],mn=H0.length?Math.min(...H0.map(h=>h.min)):Math.min(...bp),dr=H0.length?Math.max(...H0.map(h=>h.drop)):null;
-        grid([[L.pre!=null?L.pre+'':(H0[0]?H0[0].start+'':'—'),'bpm before hold'],[mn+'','lowest bpm'],[dr!=null?'−'+dr+'%':'—','dive reflex',CO]],y,story?200:170,3);
-      }else{y=progressBar(y+20)+(story?70:50);grid([[fmt(pb),'personal best'],[String(s.n30),'sessions · 30 days']],y,story?200:160,2);
-        T('Connect heart rate or import a Garmin file to add your heart trace here.',M,Math.min(bottom-80,y+(story?280:230)),'500 26px '+F,MU)}
+      y=progressBar(y+20)+(story?70:50);grid([[fmt(pb),'personal best'],[String(s.n30),'sessions · 30 days']],y,story?200:160,2);
     }
   }else{
     let y=top+(story?140:96);
     T('Static apnea · personal best',M,y,'500 36px '+F,MU);
     const hs=story?340:280;y+=hs*.8;T(fmt(pb),M-8,y,'700 '+hs+'px '+F,INK);
-    if(s.lastMax&&s.lastMax.r>=pb&&Date.now()-s.lastMax.d<14*DAY){x.font='700 '+hs+'px '+F;const hw=x.measureText(fmt(pb)).width;if(M+hw+260<W-M){box(M+hw+30,y-hs*.62,230,64,32,'rgba(255,209,102,.16)');T('New PB',M+hw+145,y-hs*.62+44,'700 30px '+F,YE,'center')}}
     y=progressBar(y+(story?100:66))+(story?70:44);
-    y=grid([[s.gain!=null?sg(s.gain):'—','since first test'],[String(s.n30),'sessions · 30 days'],[s.slope!=null&&s.slope>0?'+'+Math.round(s.slope)+' s':'—','per week'],drop!=null?['−'+drop+'%','dive reflex',CO]:[String(s.mx.length),'max tests logged']],y,story?190:140,2)+(story?80:50);
-    const mx=s.mx.slice(-12),chH=bottom-70-y;
-    if(mx.length>=2&&chH>110){T('Max tests',M,y,'600 26px '+F,MU);y+=24;const cw=W-2*M,ym=Math.max(...mx.map(v=>v.r))*1.15,y0=Math.min(...mx.map(v=>v.r))*.75,X=k=>M+k/(mx.length-1)*cw,Y=v=>y+(1-(v-y0)/(ym-y0))*(chH-24);
-      const gy=Y(target);if(target<=ym){x.setLineDash([12,10]);x.strokeStyle='rgba(255,122,89,.75)';x.lineWidth=3;x.beginPath();x.moveTo(M,gy);x.lineTo(W-M,gy);x.stroke();x.setLineDash([]);T('goal '+fmt(target),W-M,gy-12,'600 24px '+F,CO,'right');}else T('goal '+fmt(target)+' ↑',W-M,y-24,'600 24px '+F,CO,'right');
-      const ag=x.createLinearGradient(0,y,0,y+chH);ag.addColorStop(0,'rgba(46,196,196,.38)');ag.addColorStop(1,'rgba(46,196,196,0)');
-      x.beginPath();mx.forEach((v,k)=>k?x.lineTo(X(k),Y(v.r)):x.moveTo(X(k),Y(v.r)));x.lineTo(X(mx.length-1),y+chH-24);x.lineTo(M,y+chH-24);x.closePath();x.fillStyle=ag;x.fill();
-      x.beginPath();mx.forEach((v,k)=>k?x.lineTo(X(k),Y(v.r)):x.moveTo(X(k),Y(v.r)));x.strokeStyle=TE;x.lineWidth=6;x.lineJoin='round';x.stroke();
-      const lk=mx.length-1;x.beginPath();x.arc(X(lk),Y(mx[lk].r),13,0,7);x.fillStyle=CO;x.fill();x.lineWidth=5;x.strokeStyle='#04222f';x.stroke();
-      T(fmt(mx[lk].r),X(lk)-22,Y(mx[lk].r)-24,'700 30px '+F,INK,'right')}
+    y=grid([[s.gain!=null?sg(s.gain):'—','since first test'],[String(s.n30),'sessions · 30 days'],[s.slope!=null&&s.slope>0?'+'+Math.round(s.slope)+' s':'—','per week'],drop!=null?['−'+drop+'%','dive reflex',CO]:[String(s.mx.length),'max tests']],y,story?190:140,2)+(story?80:50);
   }
   const hd=($('#handle').value||'').trim();
   if(hd)T(hd,M,bottom,'700 32px '+F,INK);
-  T('Dry training · never hold your breath in water alone',hd?W-M:W/2,bottom,'500 '+(hd?22:24)+'px '+F,MU,hd?'right':'center');
+  T('Dry training · never in water alone',hd?W-M:W/2,bottom,'500 '+(hd?22:24)+'px '+F,MU,hd?'right':'center');
   try{$('#cardimg').src=cv.toDataURL('image/png')}catch(e){}
 }
 function caption(s){
   const g=fmt(target);
-  let t='Static apnea (dry) — training log\n\nPB: '+fmt(pb)+(pb>=target?' — '+g+' goal unlocked!':' — '+Math.round(pb/target*100)+'% of the way to my '+g+' goal');
-  if(s.gain>0)t+='\n+'+fmt(s.gain)+' since my first test ('+dstr(s.first.d)+')';
-  if(s.slope>0)t+='\nAveraging +'+Math.round(s.slope)+' s per week';
-  t+='\n'+s.n30+' sessions in the last 30 days';
-  return t+'\n\nAlways train on land. Never hold your breath in water alone.\n\n#apnea #freediving #breathhold #staticapnea #co2table #breathwork';
+  let t='Static apnea (dry) — training log\n\nPB: '+fmt(pb)+(pb>=target?' — '+g+' goal unlocked!':' — '+Math.round(pb/target*100)+'% to '+g+' goal');
+  if(s.gain>0)t+='\n+'+fmt(s.gain)+' since first test';
+  return t+'\n\nAlways train on land. #apnea #freediving #staticapnea';
 }
 
-/* export / import */
+/* Export / Import */
 let dl=null;
 const xmsg=t=>{$('#xmsg').textContent=t};
 const pad=n=>String(n).padStart(2,'0');
 function toCSV(){
-  const rows=[['date','time','session','lung_vol','result','result_seconds','rounds_done','rounds_total','first_contraction','first_contraction_seconds','total_contractions','pb_at_time_seconds','goal_seconds','hr_avg_bpm','hr_hold_start_bpm','hr_hold_min_bpm','hr_drop_pct','rmssd_ms','morning_resting_hr','body_battery','morning_hrv_ms']];
+  const rows=[['date','time','session','lung_vol','result','result_seconds','first_contraction_sec','total_contractions','pb_seconds','hr_drop_pct']];
   [...hist].sort((a,b)=>a.d-b.d).forEach(x=>{const d=new Date(x.d),timed=x.m==='max'||x.m==='belly';
-    rows.push([d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate()),pad(d.getHours())+':'+pad(d.getMinutes()),NM[x.m].replace('₂','2'),x.lv||'full',timed?fmt(x.r):x.r+' of '+x.n,timed?x.r:'',timed?'':x.r,timed?'':x.n,x.c!=null?fmt(x.c):'',x.c!=null?x.c:'',x.cs?x.cs.length:'',x.pb||'',target,...(()=>{const h=x.h||{},c=checkins.find(k=>k.day===dayKey(x.d))||{};return[h.avg??'',h.hs??'',h.hm??'',h.drop??'',h.rmssd??'',c.rhr??'',c.bb??'',c.hrv??'']})()])});
+    rows.push([d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate()),pad(d.getHours())+':'+pad(d.getMinutes()),NM[x.m],x.lv||'full',timed?fmt(x.r):x.r+'/'+x.n,timed?x.r:'',x.c??'',x.cs?x.cs.length:'',x.pb||'',(x.h&&x.h.drop)??''])});
   return rows.map(r=>r.join(',')).join('\n');
 }
 const toJSON=()=>JSON.stringify({app:'stillwater-apnea',version:4,exported:new Date().toISOString(),pb,target,rounds,hist,checkins},null,1);
 const stamp=()=>{const d=new Date();return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
 const framed=(()=>{try{return window.top!==window.self}catch(e){return true}})();
 async function save(filename,data){
-  if(!dl){try{const b=data instanceof Blob?data:new Blob([data]),u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download=filename;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);xmsg('Saved: '+filename)}catch(e){xmsg('Couldn\'t save. Try the Copy button instead.')}return}
-  try{await dl.save({filename,data});xmsg('Saved: '+filename)}
-  catch(e){const c=e&&e.code;xmsg(c==='declined'?'Save cancelled.':c==='host_unavailable'?'This app can\'t save files — open the page in a browser, or use the Copy buttons.':'Couldn\'t save. Try the Copy button instead.')}
+  if(!dl){try{const b=data instanceof Blob?data:new Blob([data]),u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download=filename;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);xmsg('Saved: '+filename)}catch(e){xmsg('Try Copy instead.')}return}
+  try{await dl.save({filename,data});xmsg('Saved: '+filename)}catch(e){xmsg('Try Copy instead.')}
 }
 async function copy(t,what){
   try{await navigator.clipboard.writeText(t);xmsg(what+' copied.');return}catch(e){}
-  try{const ta=document.createElement('textarea');ta.value=t;document.body.appendChild(ta);ta.select();const ok=document.execCommand('copy');ta.remove();xmsg(ok?what+' copied.':'Couldn\'t copy automatically.')}catch(e){xmsg('Couldn\'t copy automatically.')}
+  try{const ta=document.createElement('textarea');ta.value=t;document.body.appendChild(ta);ta.select();document.execCommand('copy');ta.remove();xmsg(what+' copied.')}catch(e){}
 }
 function importData(txt){
-  let o;try{o=JSON.parse(txt)}catch(e){xmsg('That isn\'t valid JSON.');return}
+  let o;try{o=JSON.parse(txt)}catch(e){xmsg('Invalid JSON.');return}
   const arr=Array.isArray(o)?o:o&&Array.isArray(o.hist)?o.hist:null;
-  if(!arr){xmsg('No session log found in this backup.');return}
-  const num=(v,lo,hi)=>{v=+v;return isFinite(v)&&v>=lo&&v<=hi?Math.round(v):undefined};
-  const cleanH=h=>{if(!h||typeof h!=='object')return undefined;const o={avg:num(h.avg,20,250),hs:num(h.hs,20,250),hm:num(h.hm,20,250),drop:num(h.drop,-50,90),rmssd:num(h.rmssd,1,400),pre:num(h.pre,20,250),lat:num(h.lat,0,600)};if(Array.isArray(h.holds))o.holds=h.holds.slice(0,20).map(k=>({r:num(k.r,1,20)||1,dur:num(k.dur,0,1800)||0,start:num(k.start,20,250)||0,min:num(k.min,20,250)||0,drop:num(k.drop,0,90)||0,tMin:num(k.tMin,0,1800)||0,t10:k.t10!=null?num(k.t10,0,1800)??null:null}));Object.keys(o).forEach(k=>o[k]===undefined&&delete o[k]);return Object.keys(o).length?o:undefined};
-  const M=Object.keys(NM),clean=arr.map(x=>({d:+x.d,m:String(x.m),r:+x.r,n:x.n!=null?+x.n:undefined,c:x.c!=null&&isFinite(+x.c)?+x.c:null,cs:Array.isArray(x.cs)?x.cs.map(Number).filter(isFinite):undefined,lv:x.lv==='frc'?'frc':undefined,pb:x.pb!=null&&isFinite(+x.pb)?+x.pb:undefined,h:cleanH(x.h),tl:(x.tl&&isFinite(+x.tl.s)&&Array.isArray(x.tl.st))?{s:+x.tl.s,st:x.tl.st.slice(0,40).filter(k=>Array.isArray(k)&&['rest','hold','breathe','recover','belly'].includes(k[0])).map(k=>[k[0],+k[1]||0,+k[2]||0,k[3]!=null&&isFinite(+k[3])?+k[3]:null])}:undefined}))
-    .filter(x=>isFinite(x.d)&&x.d>0&&M.includes(x.m)&&isFinite(x.r)&&x.r>=0&&x.r<3600&&(x.n===undefined||isFinite(x.n)));
-  const key=x=>x.d+'|'+x.m,have=new Set(hist.map(key));let add=0;
-  clean.forEach(x=>{if(!have.has(key(x))){hist.push(x);have.add(key(x));add++}});
-  hist.sort((a,b)=>b.d-a.d);hist=hist.slice(0,2000);idb.set('hist',hist);
-  let addc=0;if(o&&Array.isArray(o.checkins)){const have=new Set(checkins.map(k=>k.day));o.checkins.forEach(k=>{const day=String(k&&k.day||'');if(!/^\d{4}-\d{2}-\d{2}$/.test(day)||have.has(day))return;const e={day,rhr:num(k.rhr,25,120),bb:num(k.bb,0,100),hrv:num(k.hrv,5,250)};if(e.rhr==null&&e.bb==null&&e.hrv==null)return;checkins.push(e);have.add(day);addc++});checkins.sort((a,b)=>a.day<b.day?-1:1);store.set('checkins',checkins);renderCheckin()}
-  const opb=Math.round(+(o&&o.pb));if(isFinite(opb)&&opb>pb&&opb<3600){pb=opb;store.set('pb',pb);setPbInputs()}
-  const ot=Math.round(+(o&&o.target));if(isFinite(ot)&&ot>=60&&ot<=1800&&add){target=ot;store.set('target',target);buildGoal()}
-  renderTable();renderProgress();xmsg((add||addc)?add+' sessions and '+addc+' check-ins added.':'Nothing new — everything already exists.');
+  if(!arr){xmsg('No session log found.');return}
+  const M=Object.keys(NM),key=x=>x.d+'|'+x.m,have=new Set(hist.map(key));let add=0;
+  arr.forEach(x=>{if(x&&isFinite(+x.d)&&M.includes(x.m)&&!have.has(key(x))){hist.push(x);have.add(key(x));add++}});
+  hist.sort((a,b)=>b.d-a.d);idb.set('hist',hist);
+  if(o&&o.pb>pb){pb=+o.pb;store.set('pb',pb);setPbInputs()}
+  renderTable();renderProgress();xmsg(add+' sessions imported.');
 }
 document.querySelectorAll('[data-tpl]').forEach(b=>b.addEventListener('click',()=>{cardTpl=b.dataset.tpl;store.set('cardtpl',cardTpl);document.querySelectorAll('[data-tpl]').forEach(c=>c.setAttribute('aria-pressed',c===b));drawCard()}));
-document.querySelectorAll('[data-tpl]').forEach(c=>c.setAttribute('aria-pressed',c.dataset.tpl===cardTpl));
 function setFmt(f){cardFmt=f;store.set('cardfmt',f);$('#f-feed').setAttribute('aria-pressed',f==='feed');$('#f-story').setAttribute('aria-pressed',f==='story');drawCard()}
 $('#f-feed').addEventListener('click',()=>setFmt('feed'));
 $('#f-story').addEventListener('click',()=>setFmt('story'));
 $('#handle').value=store.get('handle','');
 $('#handle').addEventListener('input',()=>{store.set('handle',$('#handle').value);drawCard()});
-$('#sharecard').addEventListener('click',()=>cv.toBlob(async b=>{if(!b)return;try{await navigator.share({files:[new File([b],'stillwater-'+stamp()+'.png',{type:'image/png'})],text:$('#caption').value})}catch(e){if(e&&e.name!=='AbortError')xmsg('Sharing failed — save the image instead.')}},'image/png'));
-$('#savecard').addEventListener('click',()=>cv.toBlob(b=>{if(b)save('stillwater-progress-'+stamp()+'.png',b)},'image/png'));
+$('#sharecard').addEventListener('click',()=>cv.toBlob(async b=>{if(!b)return;try{await navigator.share({files:[new File([b],'stillwater-'+stamp()+'.png',{type:'image/png'})],text:$('#caption').value})}catch(e){}},'image/png'));
+$('#savecard').addEventListener('click',()=>cv.toBlob(b=>{if(b)save('stillwater-'+stamp()+'.png',b)},'image/png'));
 $('#copycap').addEventListener('click',()=>copy($('#caption').value,'Caption'));
-$('#dlcsv').addEventListener('click',()=>save('stillwater-log-'+stamp()+'.csv','\ufeff'+toCSV()));
-$('#dljson').addEventListener('click',()=>save('stillwater-backup-'+stamp()+'.json',toJSON()));
+$('#dlcsv').addEventListener('click',()=>save('stillwater-'+stamp()+'.csv','\ufeff'+toCSV()));
+$('#dljson').addEventListener('click',()=>save('stillwater-'+stamp()+'.json',toJSON()));
 $('#cpcsv').addEventListener('click',()=>copy(toCSV(),'CSV'));
 $('#cpjson').addEventListener('click',()=>copy(toJSON(),'JSON'));
-$('#impfile').addEventListener('change',e=>{const f=e.target.files&&e.target.files[0];if(!f)return;f.text().then(t=>{$('#imptext').value=t;xmsg('File loaded — tap Merge into my log.')}).catch(()=>xmsg('Couldn\'t read that file.'))});
-$('#impbtn').addEventListener('click',()=>{const t=$('#imptext').value.trim();if(!t){xmsg('Choose a file or paste JSON first.');return}importData(t)});
+$('#impfile').addEventListener('change',e=>{const f=e.target.files&&e.target.files[0];if(f)f.text().then(t=>{$('#imptext').value=t;xmsg('Loaded — tap Merge.')})});
+$('#impbtn').addEventListener('click',()=>{const t=$('#imptext').value.trim();if(t)importData(t)});
 (async()=>{let d=null;try{d=window.claude&&typeof window.claude.use==='function'?await window.claude.use('downloads'):null}catch(e){}
   dl=d;document.querySelectorAll('[data-dl]').forEach(b=>b.hidden=!(dl||!framed));
-  try{const tf=new File([new Uint8Array([137,80,78,71])],'t.png',{type:'image/png'});if(!framed&&navigator.canShare&&navigator.canShare({files:[tf]}))$('#sharecard').hidden=false}catch(e){}
-  if(dl||!framed)$('#cardhint').textContent='Tap Save image, or long-press the image on your phone, then post it.'})();
-try{document.fonts&&document.fonts.load('700 100px Sora').then(()=>document.fonts.load('500 40px Sora')).then(drawCard).catch(()=>{})}catch(e){}
+  try{const tf=new File([new Uint8Array([137,80,78,71])],'t.png',{type:'image/png'});if(!framed&&navigator.canShare&&navigator.canShare({files:[tf]}))$('#sharecard').hidden=false}catch(e){}})();
 
-/* heart rate over Bluetooth (standard Heart Rate profile) */
+/* Bluetooth HR & Garmin Import */
 const hr={dev:null,bpm:null,last:0,buf:[],rrSeen:false,rrBuf:[],dog:0};
 function liveBpm(){return hr.dev&&hr.bpm&&Date.now()-hr.last<5000?hr.bpm:null}
 function hrStatus(t,cls){const el=$('#hrstat');el.textContent=t;el.className='small '+(cls||'mute')}
-function heartCell(h){if(!h)return '—';if(h.drop!=null)return '−'+h.drop+'%';if(h.rmssd!=null)return h.rmssd+' ms';return h.avg+' bpm'}
+function heartCell(h){if(!h)return '—';if(h.drop!=null)return '−'+h.drop+'%';return h.avg+' bpm'}
 function rmssd(a){
   const c=[];a.forEach(v=>{if(v<300||v>2000)return;const p=c[c.length-1];if(p==null||Math.abs(v-p)/p<.25)c.push(v)});
   if(c.length<20)return null;let s=0;for(let i=1;i<c.length;i++)s+=(c[i]-c[i-1])**2;return Math.round(Math.sqrt(s/(c.length-1)));
@@ -1062,9 +1039,7 @@ function computeHolds(S,st){
   st.forEach((s,i)=>{if(s.t!=='hold')return;const hs=S.filter(x=>x[0]===i);if(hs.length<3)return;
     const pre=S.filter(x=>x[0]===i-1).slice(-3),start=pre.length?pre.reduce((a,x)=>a+x[2],0)/pre.length:hs[0][2];
     let mn=hs[0];hs.forEach(x=>{if(x[2]<mn[2])mn=x});const t10=hs.find(x=>x[2]<=start*.9);
-    /* Bradycardia onset latency: first timestamp where HR drops >=3 bpm below start and stays lower */
-    const tLat=hs.find(x=>x[2]<=start-3);
-    holds.push({r:s.i!=null?s.i+1:1,dur:Math.round(s.d===Infinity?hs[hs.length-1][1]:s.d),start:Math.round(start),min:mn[2],drop:Math.max(0,Math.round((start-mn[2])/start*100)),tMin:Math.round(mn[1]),t10:t10?Math.round(t10[1]):null,lat:tLat?Math.round(tLat[1]):null,ts:hs[0][3]})});
+    holds.push({r:s.i!=null?s.i+1:1,dur:Math.round(s.d===Infinity?hs[hs.length-1][1]:s.d),start:Math.round(start),min:mn[2],drop:Math.max(0,Math.round((start-mn[2])/start*100)),tMin:Math.round(mn[1]),t10:t10?Math.round(t10[1]):null,ts:hs[0][3]})});
   return holds;
 }
 function preHold(S,st){if(!st[0]||st[0].t!=='breathe')return null;const b=S.filter(x=>x[0]===0);if(!b.length)return null;const e=b[b.length-1][1],l=b.filter(x=>x[1]>=e-10);return Math.round(l.reduce((a,x)=>a+x[2],0)/l.length)}
@@ -1077,143 +1052,76 @@ function settleState(){
 }
 function summarize(S,st,rr,m,d,pbAt,save){
   const out={avg:Math.round(S.reduce((a,x)=>a+x[2],0)/S.length)},holds=computeHolds(S,st);
-  if(holds.length){
-    out.hs=Math.round(holds.reduce((a,h)=>a+h.start,0)/holds.length);
-    out.hm=Math.min(...holds.map(h=>h.min));
-    out.drop=Math.round(holds.reduce((a,h)=>a+h.drop,0)/holds.length);
-    const lats=holds.map(h=>h.lat).filter(v=>v!=null);
-    if(lats.length)out.lat=Math.round(lats.reduce((a,v)=>a+v,0)/lats.length);
-    out.holds=holds.map(({ts,...h})=>h);
-  }
+  if(holds.length){out.hs=Math.round(holds.reduce((a,h)=>a+h.start,0)/holds.length);out.hm=Math.min(...holds.map(h=>h.min));
+    out.drop=Math.round(holds.reduce((a,h)=>a+h.drop,0)/holds.length);out.holds=holds.map(({ts,...h})=>h)}
   const pr=preHold(S,st);if(pr!=null)out.pre=pr;
   const r=rmssd(rr.filter(x=>st[x[0]]&&st[x[0]].t!=='hold').map(x=>x[1]));if(r!=null)out.rmssd=r;
   if(save)try{const ser=[];let lt=-9;S.forEach(x=>{if(x[3]-lt>=1){ser.push([Math.round(x[3]*10)/10,x[2],st[x[0]].t==='hold'?1:0]);lt=x[3]}});
     store.set('lasthr',{d,m,pb:pbAt,ser:ser.slice(0,4000),holds,pre:pr})}catch(e){}
   return out;
 }
-function hrSummary(){
-  if(!run||!run.hr||run.hr.length<5)return null;
-  return summarize(run.hr,run.st,run.rr,mode,Date.now(),pb,true);
-}
-/* live + last-session heart panel */
+function hrSummary(){if(!run||!run.hr||run.hr.length<5)return null;return summarize(run.hr,run.st,run.rr,mode,Date.now(),pb,true)}
+
 const sessSvg=$('#sesschart');
 function renderSess(){
   const box=$('#sess');let ser,holds,title,L=null,live=!!(run&&run.hr.length),m=mode,pbAt=pb;
-  if(live){ser=run.hr.map(x=>[x[3],x[2],run.st[x[0]].t==='hold'?1:0]);holds=computeHolds(run.hr,run.st);title='Live heart rate · '+NM[mode]}
-  else{L=store.get('lasthr',null);if(!L||!Array.isArray(L.ser)||L.ser.length<3){box.hidden=!hr.dev;if(hr.dev){$('#sesst').textContent='Live heart rate';$('#sessm').innerHTML='';$('#sesstbl').innerHTML='';sessSvg.innerHTML='';$('#sesstbl').innerHTML='<tbody><tr><td class="mute" style="white-space:normal;text-align:left">Start a session — your heart-rate trace and per-hold dive reflex appear here.</td></tr></tbody>'}return}
-    ser=L.ser;holds=L.holds||[];m=L.m;pbAt=L.pb||pb;title='Last session · '+(NM[L.m]||'')+' · '+dstr(L.d)}
+  if(live){ser=run.hr.map(x=>[x[3],x[2],run.st[x[0]].t==='hold'?1:0]);holds=computeHolds(run.hr,run.st);title='Live HR · '+NM[mode]}
+  else{L=store.get('lasthr',null);if(!L||!Array.isArray(L.ser)||L.ser.length<3){box.hidden=true;return}
+    ser=L.ser;holds=L.holds||[];m=L.m;pbAt=L.pb||pb;title='Last Session HR · '+NM[L.m]}
   box.hidden=false;$('#sesst').textContent=title;
   const K=[];
-  if(live){
-    const curH=cur().t==='hold'?holds[holds.length-1]:null,lastH=holds[holds.length-1];
-    K.push(['Now',liveBpm()?liveBpm()+'':'—','bpm']);
-    const h=curH||lastH;
-    if(h){K.push([curH?'Hold start':'Last hold start',h.start+'','bpm']);K.push(['Lowest',h.min+'','bpm']);K.push(['Drop','−'+h.drop+'%','dive reflex']);K.push(['Reflex at',h.t10!=null?fmt(h.t10):'—','−10% reached'])}
-    else{const ss=settleState();if(ss&&ss.n>=5){K.push(['Breathe-up start',ss.first+'','bpm']);K.push(['Lowest so far',ss.lo+'','bpm']);K.push(['Status',ss.ok?'Settled':'Settling',ss.ok?'go when ready':'keep breathing slow'])}}
-  }else{
-    if(L.pre!=null)K.push(['Pre-hold',L.pre+'','bpm']);
-    if(holds.length){K.push(['Avg drop','−'+Math.round(holds.reduce((a,h)=>a+h.drop,0)/holds.length)+'%','dive reflex']);K.push(['Deepest','−'+Math.max(...holds.map(h=>h.drop))+'%','single hold']);K.push(['Lowest',Math.min(...holds.map(h=>h.min))+'','bpm']);
-      const r=holds.map(h=>h.t10).filter(v=>v!=null);if(r.length)K.push(['Reflex at',fmt(r.reduce((a,v)=>a+v,0)/r.length),'avg −10% time'])}
-  }
+  if(holds.length){K.push(['Avg drop','−'+Math.round(holds.reduce((a,h)=>a+h.drop,0)/holds.length)+'%','dive reflex']);K.push(['Lowest',Math.min(...holds.map(h=>h.min))+'','bpm'])}
   $('#sessm').innerHTML=K.map(k=>'<div class="kpi"><div class="l">'+k[0]+'</div><div class="v">'+k[1]+'</div><div class="l">'+k[2]+'</div></div>').join('');
-  $('#sesstbl').innerHTML=holds.length?'<thead><tr><th>'+(m==='max'?'Hold':'Round')+'</th><th>Time</th><th>Start</th><th>Lowest</th><th>Drop</th><th>Reflex at</th></tr></thead><tbody>'+holds.map(h=>'<tr><td data-l="'+(m==='max'?'Hold':'Round')+'">'+(m==='max'?'Max':h.r)+'</td><td data-l="Time">'+fmt(h.dur)+'</td><td data-l="Start">'+h.start+' bpm</td><td data-l="Lowest">'+h.min+' bpm</td><td data-l="Drop" class="hot">−'+h.drop+'%</td><td data-l="Reflex at">'+(h.t10!=null?fmt(h.t10):'—')+'</td></tr>').join('')+'</tbody>':'';
-  drawSess(ser,holds,m,pbAt);
+  $('#sesstbl').innerHTML=holds.length?'<thead><tr><th>Round</th><th>Start</th><th>Low</th><th>Drop</th></tr></thead><tbody>'+holds.map(h=>'<tr><td>'+(m==='max'?'Max':h.r)+'</td><td>'+h.start+'</td><td>'+h.min+'</td><td style="color:var(--coral);font-weight:700">−'+h.drop+'%</td></tr>').join('')+'</tbody>':'';
+  const W=sessSvg.clientWidth,H=sessSvg.clientHeight;if(!W||!H||ser.length<2)return;
+  const t1=Math.max(30,ser[ser.length-1][0]),bp=ser.map(x=>x[1]),lo=Math.min(...bp)-4,hi=Math.max(...bp)+4;
+  const X=t=>t/t1*W,Y=b=>(1-(b-lo)/(hi-lo))*H;
+  sessSvg.innerHTML='<polyline fill="none" stroke="#2ec4c4" stroke-width="2.5" points="'+ser.map(x=>X(x[0]).toFixed(1)+','+Y(x[1]).toFixed(1)).join(' ')+'"/>';
 }
-function drawSess(ser,holds,m,pbAt){
-  const W=sessSvg.clientWidth,H=sessSvg.clientHeight;if(!W||!H||!ser||ser.length<2){sessSvg.innerHTML='';return}
-  const L=34,R=8,T=10,B=22,pbx=(m==='max'&&holds.length&&holds[0].ts!=null&&pbAt)?holds[0].ts+pbAt+6:0,t1=Math.max(60,ser[ser.length-1][0],pbx),bp=ser.map(x=>x[1]),lo=Math.min(...bp)-4,hi=Math.max(...bp)+4;
-  const X=t=>L+t/t1*(W-L-R),Y=b=>T+(1-(b-lo)/(hi-lo))*(H-T-B);let h='';
-  let a=null;ser.forEach((x,i)=>{if(x[2]&&a==null)a=x[0];if((!x[2]||i===ser.length-1)&&a!=null){const e=x[0];h+='<rect x="'+X(a).toFixed(1)+'" y="'+T+'" width="'+Math.max(2,X(e)-X(a)).toFixed(1)+'" height="'+(H-T-B)+'" fill="rgba(255,122,89,.34)"/>';a=null}});
-  if(m==='max'&&holds.length&&holds[0].ts!=null&&pbAt){const px=X(holds[0].ts+pbAt);if(px<=W-R)h+='<line x1="'+px.toFixed(1)+'" x2="'+px.toFixed(1)+'" y1="'+T+'" y2="'+(H-B)+'" stroke="#ffd166" stroke-dasharray="5 4" stroke-width="2"/><text x="'+(px-4).toFixed(1)+'" y="'+(T+12)+'" text-anchor="end" fill="#ffd166" font-size="11" font-weight="700">PB '+fmt(pbAt)+'</text>'}
-  h+='<polyline fill="none" stroke="#2ec4c4" stroke-width="2.5" stroke-linejoin="round" points="'+ser.map(x=>X(x[0]).toFixed(1)+','+Y(x[1]).toFixed(1)).join(' ')+'"/>';
-  holds.forEach(k=>{if(k.ts==null)return;const t=k.ts+k.tMin;h+='<circle cx="'+X(Math.min(t,t1)).toFixed(1)+'" cy="'+Y(k.min).toFixed(1)+'" r="4.5" fill="#ff7a59"/>'});
-  h+='<text x="'+(L-6)+'" y="'+(T+10)+'" text-anchor="end" fill="#93b7bf" font-size="11">'+Math.round(hi-4)+'</text><text x="'+(L-6)+'" y="'+(H-B)+'" text-anchor="end" fill="#93b7bf" font-size="11">'+Math.round(lo+4)+'</text>';
-  h+='<text x="'+L+'" y="'+(H-6)+'" fill="#93b7bf" font-size="11">0:00</text><text x="'+(W-R)+'" y="'+(H-6)+'" text-anchor="end" fill="#93b7bf" font-size="11">'+fmt(t1)+'</text>';
-  sessSvg.innerHTML=h;
-}
-const roSess=new ResizeObserver(()=>renderSess());roSess.observe(sessSvg);
 
-/* heart vs hold analysis (max tests) */
 const hvh=$('#hvh');
-function hvhData(){return hist.filter(x=>x.m==='max'&&x.h&&(x.h.pre!=null||x.h.hs!=null)).map(x=>({r:x.r,pre:x.h.pre!=null?x.h.pre:x.h.hs,drop:x.h.drop!=null?x.h.drop:0,d:x.d}))}
+function hvhData(){return hist.filter(x=>x.m==='max'&&x.h&&(x.h.pre!=null||x.h.hs!=null)).map(x=>({r:x.r,pre:x.h.pre!=null?x.h.pre:x.h.hs,drop:x.h.drop||0,d:x.d}))}
 function drawHvh(){
   const W=hvh.clientWidth,H=hvh.clientHeight;if(!W||!H)return;const D=hvhData();
-  if(D.length<2){hvh.innerHTML='<text x="'+W/2+'" y="'+H/2+'" text-anchor="middle" fill="#93b7bf" font-size="14">Appears after 2 max tests with heart-rate data</text>';return}
-  const L=46,R=16,T=16,B=36,xs=D.map(d=>d.pre),ys=D.map(d=>d.r),x0=Math.min(...xs)-4,x1=Math.max(...xs)+4,y1=Math.max(...ys,pb)*1.12;
-  const X=v=>L+(v-x0)/(x1-x0)*(W-L-R),Y=v=>T+(1-v/y1)*(H-T-B),md=Math.max(20,...D.map(d=>d.drop));let h='';
-  const stp=Math.max(30,Math.ceil(y1/4/30)*30);for(let v=0;v<=y1;v+=stp){const y=Y(v).toFixed(1);h+='<line x1="'+L+'" x2="'+(W-R)+'" y1="'+y+'" y2="'+y+'" stroke="#0f4a5e"/><text x="'+(L-6)+'" y="'+(+y+4)+'" text-anchor="end" fill="#93b7bf" font-size="11">'+fmt(v)+'</text>'}
-  const py=Y(pb).toFixed(1);h+='<line x1="'+L+'" x2="'+(W-R)+'" y1="'+py+'" y2="'+py+'" stroke="#ffd166" stroke-dasharray="5 4"/><text x="'+(W-R)+'" y="'+(py-6)+'" text-anchor="end" fill="#ffd166" font-size="11" font-weight="700">PB '+fmt(pb)+'</text>';
-  D.forEach(d=>{const k=Math.min(1,d.drop/md),col='rgb('+Math.round(46+209*k)+','+Math.round(196-74*k)+','+Math.round(196-107*k)+')';
-    h+='<circle cx="'+X(d.pre).toFixed(1)+'" cy="'+Y(d.r).toFixed(1)+'" r="'+(6+k*5).toFixed(1)+'" fill="'+col+'" fill-opacity=".85" stroke="#04222f" stroke-width="2"><title>'+dstr(d.d)+' · '+fmt(d.r)+' · '+d.pre+' bpm before · −'+d.drop+'%</title></circle>'});
-  h+='<text x="'+L+'" y="'+(H-8)+'" fill="#93b7bf" font-size="11">'+Math.round(x0+4)+' bpm</text><text x="'+(W-R)+'" y="'+(H-8)+'" text-anchor="end" fill="#93b7bf" font-size="11">'+Math.round(x1-4)+' bpm · heart rate before the hold</text>';
-  hvh.innerHTML=h;
+  if(D.length<2){hvh.innerHTML='<text x="'+W/2+'" y="'+H/2+'" text-anchor="middle" fill="#93b7bf" font-size="13">Appears after 2 max tests with HR data</text>';return}
+  const L=40,R=12,T=14,B=26,xs=D.map(d=>d.pre),ys=D.map(d=>d.r),x0=Math.min(...xs)-4,x1=Math.max(...xs)+4,y1=Math.max(...ys,pb)*1.12;
+  const X=v=>L+(v-x0)/(x1-x0)*(W-L-R),Y=v=>T+(1-v/y1)*(H-T-B);
+  hvh.innerHTML=D.map(d=>'<circle cx="'+X(d.pre).toFixed(1)+'" cy="'+Y(d.r).toFixed(1)+'" r="6" fill="#2ec4c4"/>').join('');
 }
-const roHvh=new ResizeObserver(drawHvh);roHvh.observe(hvh);
 function renderHvh(){
-  const D=hvhData().sort((a,b)=>b.r-a.r),I=[],mean=a=>a.reduce((p,v)=>p+v,0)/a.length;
-  if(D.length<2)I.push('Connect your heart-rate source and run max tests. After 2 tests with heart data, this shows how a calm heart before the hold and a strong dive reflex relate to your hold time.');
-  if(D.length){const b=D[0];I.push('Your best hold with heart data, '+fmt(b.r)+', started at '+b.pre+' bpm and your heart rate dropped '+b.drop+'% during it.')}
-  if(D.length>=4){const k=Math.ceil(D.length/2),top=D.slice(0,k),low=D.slice(k),pt=Math.round(mean(top.map(d=>d.pre))),pl=Math.round(mean(low.map(d=>d.pre))),dt=Math.round(mean(top.map(d=>d.drop))),dl2=Math.round(mean(low.map(d=>d.drop)));
-    I.push(pl-pt>=2?'Your longer holds started at '+pt+' bpm on average vs '+pl+' bpm for the shorter ones. A calmer heart before the final breath is paying off — wait for the “settled” signal.':'Heart rate before the hold isn\'t separating your long and short holds yet ('+pt+' vs '+pl+' bpm).');
-    I.push(dt-dl2>=3?'Longer holds came with a stronger dive reflex: −'+dt+'% vs −'+dl2+'%. Total relaxation in the first minute helps the reflex kick in.':'Dive-reflex strength is similar on long and short holds (−'+dt+'% vs −'+dl2+'%).');
-    I.push('PB-attempt recipe from your own data: breathe-up until the heart settles, aim for about '+pt+' bpm or lower before the final breath, then stay completely still.')}
-  const tb=hist.find(x=>(x.m==='co2'||x.m==='o2'||x.m==='wonka')&&x.h&&Array.isArray(x.h.holds)&&x.h.holds.length>=4);
-  if(tb){const H=tb.h.holds,f=H[0].drop,l=H[H.length-1].drop;I.push('Last '+NM[tb.m]+' ('+dstr(tb.d)+'): dive reflex went from −'+f+'% in round 1 to −'+l+'% in round '+H[H.length-1].r+(l>f?' — your body is adapting within the session.':'.'))}
-  $('#hvhins').innerHTML=I.map(t=>'<li>'+t+'</li>').join('');drawHvh();
+  const D=hvhData();
+  $('#hvhins').innerHTML=D.length<2?'<li>Log 2 max tests with HR to correlate resting pulse with hold length.</li>':'<li>Best HR-tracked hold: '+fmt(D[0].r)+' (started at '+D[0].pre+' bpm).</li>';
+  drawHvh();
 }
+
 function onHR(e){
   const v=e.target.value;if(!v||v.byteLength<2)return;
   const f=v.getUint8(0);let i=1,bpm;
   if(f&1){bpm=v.getUint16(i,true);i+=2}else{bpm=v.getUint8(i);i+=1}
-  if(f&8)i+=2;
-  const rrs=[];if(f&16){for(;i+1<v.byteLength;i+=2)rrs.push(v.getUint16(i,true)/1024*1000)}
   if(!bpm||bpm<20||bpm>250)return;
-  const first=!hr.bpm;hr.bpm=bpm;hr.last=Date.now();
-  hr.buf.push(bpm);if(hr.buf.length>120)hr.buf.shift();
-  if(rrs.length){hr.rrSeen=true;hr.rrBuf.push(...rrs);if(hr.rrBuf.length>120)hr.rrBuf.splice(0,hr.rrBuf.length-120)}
-  if(run&&!run.paused){run.hr.push([run.idx,elapsed(),bpm,(now()-run.T0-run.pz)/1000]);rrs.forEach(r=>run.rr.push([run.idx,r]));
-    if(cur().t==='hold'&&run.hstart&&run.h10==null&&bpm<=run.hstart*.9)run.h10=elapsed()}
-  renderSess();
-  $('#hrbpm').textContent=bpm;
-  if(first)hrStatus('Live from '+(hr.dev&&hr.dev.name?hr.dev.name:'your device'),'st-ok');
-  const rm=rmssd(hr.rrBuf);
-  $('#hrrr').textContent=hr.rrSeen?'Beat-to-beat data: yes'+(rm!=null?' · live HRV (RMSSD) '+rm+' ms':' · collecting for HRV…'):'Beat-to-beat data: not sent by this device, so no live HRV. Dive-reflex tracking still works.';
-  drawSpark();
+  hr.bpm=bpm;hr.last=Date.now();hr.buf.push(bpm);if(hr.buf.length>120)hr.buf.shift();
+  if(run&&!run.paused){run.hr.push([run.idx,elapsed(),bpm,(now()-run.T0-run.pz)/1000]);if(cur().t==='hold'&&run.hstart&&run.h10==null&&bpm<=run.hstart*.9)run.h10=elapsed()}
+  renderSess();$('#hrbpm').textContent=bpm;hrStatus('Live: '+(hr.dev.name||'HR Sensor'),'st-ok');
 }
-const spark=$('#hrspark');
-function drawSpark(){
-  const W=spark.clientWidth,H=spark.clientHeight;if(!W||!H)return;
-  if(hr.buf.length<2){spark.innerHTML='<line x1="0" x2="'+W+'" y1="'+H/2+'" y2="'+H/2+'" stroke="#0f4a5e" stroke-dasharray="4 6"/>';return}
-  const lo=Math.min(...hr.buf)-5,hi=Math.max(...hr.buf)+5,n=hr.buf.length;
-  const pts=hr.buf.map((b,i)=>((i/(Math.max(n,60)-1))*W).toFixed(1)+','+(4+(1-(b-lo)/(hi-lo))*(H-8)).toFixed(1)).join(' ');
-  spark.innerHTML='<polyline fill="none" stroke="#ff7a59" stroke-width="2.5" stroke-linejoin="round" points="'+pts+'"/><text x="'+(W-4)+'" y="14" text-anchor="end" fill="#93b7bf" font-size="11">'+Math.round(hi-5)+'</text><text x="'+(W-4)+'" y="'+(H-4)+'" text-anchor="end" fill="#93b7bf" font-size="11">'+Math.round(lo+5)+'</text>';
-}
-const roSpark=new ResizeObserver(drawSpark);roSpark.observe(spark);
-function onDisc(){hr.bpm=null;$('#hrbpm').textContent='—';hrStatus('Disconnected. Tap Connect to try again.','st-bad');$('#hrbtn').textContent='Connect heart rate';hr.dev=null;clearTimeout(hr.dog)}
 async function hrConnect(){
-  if(hr.dev){try{hr.dev.gatt.disconnect()}catch(e){}onDisc();hrStatus('Not connected');return}
-  if(!('bluetooth' in navigator)){hrStatus('This browser has no Web Bluetooth. Use Chrome on Android, Windows or Mac (on iPhone: the Bluefy browser).','st-bad');return}
+  if(hr.dev){try{hr.dev.gatt.disconnect()}catch(e){}hr.dev=null;hr.bpm=null;$('#hrbpm').textContent='—';hrStatus('Not connected');$('#hrbtn').textContent='Connect Bluetooth HR';return}
+  if(!('bluetooth' in navigator)){hrStatus('Use Chrome or Bluefy for Bluetooth.','st-bad');return}
   try{
-    if(navigator.bluetooth.getAvailability&&!(await navigator.bluetooth.getAvailability())){hrStatus('Bluetooth looks switched off or unavailable on this device.','st-bad');return}
-    hrStatus('Choose your watch or strap in the Bluetooth list…');
     const dev=await navigator.bluetooth.requestDevice({filters:[{services:['heart_rate']}]});
-    hrStatus('Connecting to '+(dev.name||'device')+'…');
-    dev.addEventListener('gattserverdisconnected',onDisc);
     const srv=await dev.gatt.connect(),svc=await srv.getPrimaryService('heart_rate'),ch=await svc.getCharacteristic('heart_rate_measurement');
     ch.addEventListener('characteristicvaluechanged',onHR);await ch.startNotifications();
-    hr.dev=dev;hr.bpm=null;hr.buf=[];hr.rrBuf=[];hr.rrSeen=false;$('#hrbtn').textContent='Disconnect';
-    hrStatus('Connected to '+(dev.name||'device')+'. Waiting for heart-rate data…','st-ok');
-    clearTimeout(hr.dog);hr.dog=setTimeout(()=>{if(hr.dev&&!hr.bpm)hrStatus('Connected, but no heart-rate data yet. Check that Broadcast Heart Rate is still on.','st-bad')},10000);
-  }catch(e){
-    const n=e&&e.name;
-    if(n==='NotFoundError')hrStatus('No device chosen, or none found. Turn on Broadcast Heart Rate on the watch and try again. If it never appears, it may be broadcasting over ANT+ only — see the guide below.','st-bad');
-    else if(n==='SecurityError'||n==='NotAllowedError')hrStatus('Bluetooth is blocked in this view. Open the standalone version of the app in Chrome to connect.','st-bad');
-    else hrStatus('Couldn\'t connect ('+(n||'error')+'). Move the watch closer, restart broadcasting, and try again.','st-bad');
-  }
+    hr.dev=dev;$('#hrbtn').textContent='Disconnect';hrStatus('Connected · waiting for pulse…','st-ok');
+  }catch(e){hrStatus('Connection cancelled or device not found.','st-bad')}
 }
 $('#hrbtn').addEventListener('click',hrConnect);
 
-/* Garmin file import: FIT / ZIP / TCX -> [[ms, bpm]] */
+/* Garmin TCX/FIT import */
+function parseTCX(txt){
+  const doc=new DOMParser().parseFromString(txt,'application/xml'),out=[];
+  for(const tp of doc.getElementsByTagName('Trackpoint')){const t=tp.getElementsByTagName('Time')[0],hrv=tp.getElementsByTagName('HeartRateBpm')[0];
+    if(!t||!hrv)continue;const val=hrv.getElementsByTagName('Value')[0];const ms=Date.parse(t.textContent),b=val?+val.textContent:NaN;if(isFinite(ms)&&b>20&&b<250)out.push([ms,b])}
+  return out;
+}
 function parseFIT(buf){
   const v=new DataView(buf),hs=v.getUint8(0),end=Math.min(v.byteLength,hs+v.getUint32(4,true)),defs={},out=[];let p=hs,lastTs=0;
   const read=d=>{const rec={};for(const[num,size,bt]of d.f){const b=bt&31;let val=null;
@@ -1228,49 +1136,22 @@ function parseFIT(buf){
     else{const d=defs[lt];if(!d)break;handle(d,read(d))}}
   return out;
 }
-async function unzipFIT(buf){
-  const v=new DataView(buf);let e=-1;for(let k=v.byteLength-22;k>=Math.max(0,v.byteLength-66000);k--){if(v.getUint32(k,true)===0x06054b50){e=k;break}}
-  if(e<0)throw new Error('zip');let c=v.getUint32(e+16,true);const n=v.getUint16(e+10,true);
-  for(let k=0;k<n;k++){const meth=v.getUint16(c+10,true),csz=v.getUint32(c+20,true),fl=v.getUint16(c+28,true),xl=v.getUint16(c+30,true),cl=v.getUint16(c+32,true),lo=v.getUint32(c+42,true);
-    const name=new TextDecoder().decode(new Uint8Array(buf,c+46,fl));c+=46+fl+xl+cl;
-    if(!/\.fit$/i.test(name))continue;
-    const start=lo+30+v.getUint16(lo+26,true)+v.getUint16(lo+28,true),data=buf.slice(start,start+csz);
-    if(meth===0)return data;
-    if(meth===8){const ds=new Blob([data]).stream().pipeThrough(new DecompressionStream('deflate-raw'));return await new Response(ds).arrayBuffer()}}
-  throw new Error('nofit');
-}
-function parseTCX(txt){
-  const doc=new DOMParser().parseFromString(txt,'application/xml'),out=[];
-  for(const tp of doc.getElementsByTagName('Trackpoint')){const t=tp.getElementsByTagName('Time')[0],hrv=tp.getElementsByTagName('HeartRateBpm')[0];
-    if(!t||!hrv)continue;const val=hrv.getElementsByTagName('Value')[0];const ms=Date.parse(t.textContent),b=val?+val.textContent:NaN;if(isFinite(ms)&&b>20&&b<250)out.push([ms,b])}
-  return out;
-}
-function matchSamples(samples){
-  samples.sort((a,b)=>a[0]-b[0]);const a0=samples[0][0],a1=samples[samples.length-1][0];let hit=[],newest=null;
-  hist.forEach(e=>{if(!e.tl||!Array.isArray(e.tl.st)||!e.tl.st.length)return;const s0=e.tl.s,last=e.tl.st[e.tl.st.length-1];
-    if(s0+last[2]<a0||s0>a1)return;
-    const st=e.tl.st.map(x=>({t:x[0],d:x[0]==='hold'&&e.m==='max'?Infinity:(x[2]-x[1])/1000,i:x[3]??undefined})),S=[];
-    samples.forEach(([t,b])=>{const off=t-s0;const k=e.tl.st.findIndex(x=>off>=x[1]&&off<=x[2]);if(k>=0)S.push([k,(off-e.tl.st[k][1])/1000,b,off/1000])});
-    if(S.length<5)return;e.h=summarize(S,st,[],e.m,e.d,e.pb||pb,false);e.h.src='file';hit.push(e);if(!newest||e.d>newest.e.d)newest={e,S,st}});
-  if(newest)summarize(newest.S,newest.st,[],newest.e.m,newest.e.d,newest.e.pb||pb,true);
-  return{hit,a0,a1};
-}
 $('#fitfile').addEventListener('change',async ev=>{
-  const f=ev.target.files&&ev.target.files[0],out=$('#fitmsg');if(!f)return;out.className='small';out.textContent='Reading '+f.name+'…';
-  try{let samples;
-    if(/\.tcx$/i.test(f.name))samples=parseTCX(await f.text());
-    else{let buf=await f.arrayBuffer();if(new DataView(buf).getUint32(0,true)===0x04034b50)buf=await unzipFIT(buf);samples=parseFIT(buf)}
-    if(!samples||samples.length<5){out.className='small st-bad';out.textContent='No heart-rate samples found in this file.';return}
-    const r=matchSamples(samples),tm=t=>new Date(t).toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});
-    const span=dstr(r.a0)+' '+tm(r.a0)+'–'+tm(r.a1)+' ('+samples.length+' heart-rate samples)';
-    if(!r.hit.length){out.className='small st-bad';out.textContent='Activity '+span+' doesn\'t overlap any session recorded here. Start the watch activity first, then the session, on the same day and clock.';return}
+  const f=ev.target.files&&ev.target.files[0],out=$('#fitmsg');if(!f)return;
+  try{
+    const samples=/\.tcx$/i.test(f.name)?parseTCX(await f.text()):parseFIT(await f.arrayBuffer());
+    if(!samples||samples.length<5){out.textContent='No HR samples found.';return}
+    samples.sort((a,b)=>a[0]-b[0]);const a0=samples[0][0],a1=samples[samples.length-1][0];let hit=0;
+    hist.forEach(e=>{if(!e.tl||!e.tl.st)return;const s0=e.tl.s,last=e.tl.st[e.tl.st.length-1];if(s0+last[2]<a0||s0>a1)return;
+      const st=e.tl.st.map(x=>({t:x[0],d:x[0]==='hold'&&e.m==='max'?Infinity:(x[2]-x[1])/1000,i:x[3]??undefined})),S=[];
+      samples.forEach(([t,b])=>{const off=t-s0;const k=e.tl.st.findIndex(x=>off>=x[1]&&off<=x[2]);if(k>=0)S.push([k,(off-e.tl.st[k][1])/1000,b,off/1000])});
+      if(S.length>=5){e.h=summarize(S,st,[],e.m,e.d,e.pb||pb,true);hit++}});
     idb.set('hist',hist);renderProgress();renderSess();
-    out.className='small st-ok';out.textContent='Activity '+span+' matched to '+r.hit.length+' session'+(r.hit.length>1?'s':'')+': '+r.hit.map(e=>NM[e.m]+' '+tm(e.d)).join(', ')+'. Heart analysis updated.';
-  }catch(e){out.className='small st-bad';out.textContent='Couldn\'t read that file. Use Export Original (.zip / .fit) or Export to TCX from Garmin Connect.'}
-  ev.target.value='';
+    out.textContent=hit?'Matched HR data to '+hit+' session(s).':'No overlapping sessions found.';
+  }catch(e){out.textContent='Could not read Garmin file.'}
 });
 
-/* morning check-in & Z-score readiness */
+/* Morning Z-score Check-in */
 function dayKey(t){const d=new Date(t);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
 function meanStd(arr){const m=arr.reduce((a,b)=>a+b,0)/arr.length;const s=Math.sqrt(arr.reduce((a,b)=>a+(b-m)**2,0)/arr.length);return{m,s:Math.max(s,1)}}
 function readinessFor(day){
@@ -1281,42 +1162,34 @@ function readinessFor(day){
   if(!bR&&!bH&&e.bb==null)return null;
   const why=[];let lvl='go';
   const worse=l=>{if(l==='easy'||(l==='mod'&&lvl==='go'))lvl=l};
-  if(e.rhr!=null&&bR){const z=(e.rhr-bR.m)/bR.s;if(z>=1.5||e.rhr-bR.m>=5){worse('easy');why.push('resting HR +'+Math.round(e.rhr-bR.m)+' bpm (Z: +'+z.toFixed(1)+')')}else if(z>=0.8||e.rhr-bR.m>=3){worse('mod');why.push('resting HR slightly elevated')}}
-  if(e.hrv!=null&&bH){const z=(e.hrv-bH.m)/bH.s;if(z<=-1.5||e.hrv/bH.m<.85){worse('easy');why.push('HRV suppressed (Z: '+z.toFixed(1)+')')}else if(z<=-0.8||e.hrv/bH.m<.93){worse('mod');why.push('HRV slightly below baseline')}}
+  if(e.rhr!=null&&bR){const z=(e.rhr-bR.m)/bR.s;if(z>=1.5||e.rhr-bR.m>=5){worse('easy');why.push('RHR +'+Math.round(e.rhr-bR.m)+' bpm')}else if(z>=0.8){worse('mod');why.push('RHR slightly up')}}
+  if(e.hrv!=null&&bH){const z=(e.hrv-bH.m)/bH.s;if(z<=-1.5){worse('easy');why.push('HRV low')}else if(z<=-0.8){worse('mod');why.push('HRV slightly low')}}
   if(e.bb!=null){if(e.bb<35){worse('easy');why.push('Body Battery '+e.bb)}else if(e.bb<50){worse('mod');why.push('Body Battery '+e.bb)}}
   return{level:lvl,why};
 }
-const RT={go:['Good to go','Any session is fine today, including a max test.'],mod:['Moderate','Tables are fine; save the max test for another day.'],easy:['Take it easy','Breathwork or a light CO₂ table only. Skip O₂ tables and max tests.']};
+const RT={go:['Good to go','Ready for tables or a Max test.'],mod:['Moderate','Stick to CO₂/O₂ tables today.'],easy:['Take it easy','Light breathwork only today.']};
 function renderCheckin(){
   const today=dayKey(Date.now()),e=checkins.find(k=>k.day===today),r=readinessFor(today);
   if(e){$('#ci-rhr').value=e.rhr??'';$('#ci-bb').value=e.bb??'';$('#ci-hrv').value=e.hrv??''}
   const box=$('#ready');
-  if(r){const t=RT[r.level];box.hidden=false;box.className='ready '+r.level;box.innerHTML='<b>Today: '+t[0]+'</b> — '+t[1]+(r.why.length?'<br><span class="mute">'+r.why.join(' · ')+'</span>':'');}
+  if(r){const t=RT[r.level];box.hidden=false;box.className='ready '+r.level;box.innerHTML='<b>Today: '+t[0]+'</b> — '+t[1]+(r.why.length?' ('+r.why.join(', ')+')':'');}
   else box.hidden=true;
-  const n=checkins.length;
-  $('#ci-out').textContent=e?(r?'Saved. Today: '+RT[r.level][0]+'.':'Saved. '+(n<3?'Log '+(3-n)+' more morning'+(3-n>1?'s':'')+' to unlock your Z-score readiness verdict.':'Add resting HR or HRV to get a verdict.')):(n?n+' check-ins logged.':'No check-ins yet.');
+  $('#ci-out').textContent=e?'Saved today.':'Log 3 mornings to unlock Z-score readiness.';
 }
 $('#ci-save').addEventListener('click',()=>{
   const g=(id,lo,hi)=>{const v=$(id).value.trim();if(v==='')return undefined;const n=+v;return isFinite(n)&&n>=lo&&n<=hi?Math.round(n):NaN};
   const e={day:dayKey(Date.now()),rhr:g('#ci-rhr',25,120),bb:g('#ci-bb',0,100),hrv:g('#ci-hrv',5,250)};
-  if([e.rhr,e.bb,e.hrv].some(v=>Number.isNaN(v))){$('#ci-out').textContent='Check the numbers: resting HR 25–120, Body Battery 0–100, HRV 5–250 ms.';return}
-  if(e.rhr==null&&e.bb==null&&e.hrv==null){$('#ci-out').textContent='Enter at least one number.';return}
-  checkins=checkins.filter(k=>k.day!==e.day);checkins.push(e);checkins.sort((a,b)=>a.day<b.day?-1:1);checkins=checkins.slice(-400);
-  store.set('checkins',checkins);renderCheckin();renderAnalysis();
+  if([e.rhr,e.bb,e.hrv].some(v=>Number.isNaN(v))){$('#ci-out').textContent='Check number ranges.';return}
+  checkins=checkins.filter(k=>k.day!==e.day);checkins.push(e);store.set('checkins',checkins);renderCheckin();
 });
 
-for(const c of document.querySelectorAll('.stack td')){const tb=c.closest('table');c.dataset.l=tb.rows[0].cells[c.cellIndex]?.textContent||''}
 buildGoal();
 $('#rounds').value=String(rounds);
 $('#lungvol').value=lungVol;
 $('#wonkac').value=String(wonkaTarget);
 $('#breathpat').value=breathPat;
 setPbInputs();ui();renderTable();setFmt(cardFmt);renderProgress();renderCheckin();renderSess();
-
-/* Load full history from IndexedDB on startup */
-idb.get('hist',hist).then(fullHist=>{
-  if(Array.isArray(fullHist)&&fullHist.length>hist.length){hist=fullHist;renderProgress()}
-});
+idb.get('hist',hist).then(fullHist=>{if(Array.isArray(fullHist)&&fullHist.length>hist.length){hist=fullHist;renderProgress()}});
 }
 </script>
 <script>
@@ -1324,12 +1197,10 @@ if('serviceWorker' in navigator&&location.protocol==='https:'){
   addEventListener('load',()=>{
     navigator.serviceWorker.register('sw.js').then(reg=>{
       reg.addEventListener('updatefound',()=>{
-        const nw=reg.installing;
-        if(!nw)return;
+        const nw=reg.installing;if(!nw)return;
         nw.addEventListener('statechange',()=>{
           if(nw.state==='installed'&&navigator.serviceWorker.controller){
-            const b=document.getElementById('updbanner');
-            b.hidden=false;
+            const b=document.getElementById('updbanner');b.hidden=false;
             document.getElementById('updbtn').onclick=()=>{nw.postMessage('SKIP_WAITING');location.reload()};
           }
         });
